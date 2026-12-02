@@ -18,8 +18,14 @@ export default function Home() {
   const queryClient = useQueryClient();
   const app = useNutritionApp();
   const { data: meals, isLoading: mealsLoading } = useMeals();
-  const { allMeals, finishProfileSave, loaded, profile, profileConfigured } =
-    app;
+  const {
+    allMeals,
+    finishProfileSave,
+    loaded,
+    profile,
+    profileConfigured,
+    profileSaving,
+  } = app;
 
   const visibleMeals = isPending
     ? []
@@ -84,7 +90,7 @@ const totalDifference =
 
     const syncApp = async () => {
       try {
-        const result = await syncUser(profile, allMeals);
+        const result = await syncUser(profile, allMeals, profileSaving);
         if (result && user?.id) {
           await queryClient.invalidateQueries({
             queryKey: ["meals", user.id],
@@ -102,6 +108,7 @@ const totalDifference =
     isAuthenticated,
     loaded,
     profileConfigured,
+    profileSaving,
     profile,
     allMeals,
     finishProfileSave,

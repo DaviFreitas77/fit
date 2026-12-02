@@ -22,6 +22,7 @@ export async function syncApp(request: Request) {
   };
 
   const incomingMeals = (body.meals ?? []) as MealAnalysisDTO[];
+  const shouldUpdateProfile = body.updateProfile === true;
   const meals = incomingMeals.map((meal) => ({
     id: meal.id ?? crypto.randomUUID(),
     name: meal.name,
@@ -53,20 +54,31 @@ export async function syncApp(request: Request) {
       );
     }
 
-    await prisma.user.update({
-      where: {
-        id: session.user.id,
-      },
-      data: {
-        name: profile.name,
-        age: profile.age,
-        weight: profile.weight,
-        height: profile.height,
-        gender: profile.gender,
-        activity: profile.activity,
-        goal: profile.goal,
-      },
-    });
+    const hasExistingProfile = [
+      user.age,
+      user.weight,
+      user.height,
+      user.gender,
+      user.activity,
+      user.goal,
+    ].some((value) => value !== null);
+
+    if (!hasExistingProfile || shouldUpdateProfile) {
+      await prisma.user.update({
+        where: {
+          id: session.user.id,
+        },
+        data: {
+          name: profile.name,
+          age: profile.age,
+          weight: profile.weight,
+          height: profile.height,
+          gender: profile.gender,
+          activity: profile.activity,
+          goal: profile.goal,
+        },
+      });
+    }
 
     if (meals.length > 0) {
       const existingMeals = await prisma.nutritionAnalyses.findMany({

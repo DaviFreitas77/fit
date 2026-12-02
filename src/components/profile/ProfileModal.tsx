@@ -52,7 +52,6 @@ export function ProfileModal({
         },
         onSuccess: () => {
           console.log("Logged out successfully.");
-          localStorage.clear();
           router.push("/");
         },
         onError: (error) => {

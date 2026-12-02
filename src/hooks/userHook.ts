@@ -16,7 +16,11 @@ export function useUser() {
   };
 }
 
-export async function syncUser(profile: Profile, meals: Meal[]) {
+export async function syncUser(
+  profile: Profile,
+  meals: Meal[],
+  updateProfile = false,
+) {
 
   try {
     const response = await fetch("/api/sync", {
@@ -27,6 +31,7 @@ export async function syncUser(profile: Profile, meals: Meal[]) {
       body: JSON.stringify({
         profile,
         meals,
+        updateProfile,
       }),
     });
 
