@@ -10,20 +10,16 @@ import { useNutritionApp } from "@/hooks/useNutritionApp";
 import { syncUser, useUser } from "@/hooks/userHook";
 import { dateFromStored, dateKey } from "@/lib/nutrition";
 import { useQueryClient } from "@tanstack/react-query";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 
 export default function Home() {
   const { user, isPending, isAuthenticated } = useUser();
+  const [remaningCalories, setRemainingCalories] = useState(0);
   const queryClient = useQueryClient();
   const app = useNutritionApp();
   const { data: meals, isLoading: mealsLoading } = useMeals();
-  const {
-    allMeals,
-    finishProfileSave,
-    loaded,
-    profile,
-    profileConfigured,
-  } = app;
+  const { allMeals, finishProfileSave, loaded, profile, profileConfigured } =
+    app;
 
   const visibleMeals = isPending
     ? []
@@ -44,14 +40,45 @@ export default function Home() {
     { calories: 0, protein: 0, carbs: 0, fat: 0 },
   );
 
+  useEffect(() => {
+    setRemainingCalories(app.target - visibleTotals.calories);
+  }, [app.target, visibleTotals.calories]);
+
+  const daysWithMoreThanTwoMeals: typeof app.weekDays = [];
+
+  for (const day of app.weekDays) {
+    let mealCount = 0;
+
+    for (const meal of meals ?? []) {
+      if (dateKey(dateFromStored(meal.createdAt)) === day.key) {
+        mealCount++;
+      }
+    }
+
+    if (mealCount > 2) {
+      daysWithMoreThanTwoMeals.push(day);
+    }
+  }
+
+  let calories = 0;
+  for(const day of daysWithMoreThanTwoMeals){
+    for(const meal of meals ?? []){
+      if(dateKey(dateFromStored(meal.createdAt)) === day.key){
+        calories += meal.calories;
+      }
+    }
+  }
+
+const daysCount = daysWithMoreThanTwoMeals.length;
+const totalDifference =
+  (app.target - app.profile.goal) * daysCount - calories;
+  
+  console.log(totalDifference)
+
+  console.log("Total calories for days with more than 2 meals:", daysWithMoreThanTwoMeals.length, calories);
 
   useEffect(() => {
-    if (
-      isPending ||
-      !isAuthenticated ||
-      !loaded ||
-      !profileConfigured
-    ) {
+    if (isPending || !isAuthenticated || !loaded || !profileConfigured) {
       return;
     }
 
@@ -115,6 +142,8 @@ export default function Home() {
         onSelectDate={app.setSelectedDate}
         onOpenProfile={openProfile}
         remaining={app.target - visibleTotals.calories}
+        weeklyDifference={totalDifference}
+        weeklyDaysCount={daysWithMoreThanTwoMeals.length}
         target={app.target}
         totals={visibleTotals}
         mealsLoading={isPending || (isAuthenticated && mealsLoading)}

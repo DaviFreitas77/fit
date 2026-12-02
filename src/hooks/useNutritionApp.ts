@@ -152,6 +152,26 @@ export function useNutritionApp() {
     });
   }, [selectedDate]);
 
+const previousWeekDays = useMemo(() => {
+  if (!selectedDate) return [];
+
+  const today = dateFromKey(selectedDate);
+
+  return Array.from({ length: 7 }, (_, index) => {
+    const date = new Date(today);
+    date.setDate(today.getDate() - index);
+
+    return {
+      key: dateKey(date),
+      today: index === 0,
+      short: new Intl.DateTimeFormat("pt-BR", {
+        weekday: "short",
+      }).format(date).replace(".", ""),
+      number: date.getDate(),
+    };
+  });
+}, [selectedDate]);
+
   function shiftDate(offset: number) {
     const date = dateFromKey(selectedDate);
     date.setDate(date.getDate() + offset);
@@ -361,6 +381,7 @@ export function useNutritionApp() {
     progress,
     macroTargets,
     weekDays,
+    previousWeekDays,
     shiftDate,
     saveProfile,
     finishProfileSave,
