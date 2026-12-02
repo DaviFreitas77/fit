@@ -144,6 +144,7 @@ const totalDifference =
         remaining={app.target - visibleTotals.calories}
         weeklyDifference={totalDifference}
         weeklyDaysCount={daysWithMoreThanTwoMeals.length}
+        weeklySummaryLocked={!isPending && !isAuthenticated}
         target={app.target}
         totals={visibleTotals}
         mealsLoading={isPending || (isAuthenticated && mealsLoading)}

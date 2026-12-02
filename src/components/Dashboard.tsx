@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import { formatDate, type Meal } from "@/lib/nutrition";
 import { themeColors } from "@/lib/theme";
 import { MealListSkeleton } from "@/components/meal/MealListSkeleton";
@@ -22,6 +23,7 @@ type Props = {
   remaining: number;
   weeklyDifference: number;
   weeklyDaysCount: number;
+  weeklySummaryLocked: boolean;
   target: number;
   totals: { calories: number; protein: number; carbs: number; fat: number };
   progress: number;
@@ -74,6 +76,7 @@ export function Dashboard(props: Props) {
     remaining,
     weeklyDifference,
     weeklyDaysCount,
+    weeklySummaryLocked,
     target,
     totals,
     progress,
@@ -89,6 +92,12 @@ export function Dashboard(props: Props) {
   const ring = {
     background: `conic-gradient(${themeColors.brand} ${progress * 3.6}deg, ${themeColors.line} 0deg)`,
   };
+  const displayedWeeklyDifference = weeklySummaryLocked
+    ? 2450
+    : weeklyDifference;
+  const displayedWeeklyDaysCount = weeklySummaryLocked
+    ? 4
+    : weeklyDaysCount;
 
   return (
     <motion.main
@@ -403,82 +412,108 @@ export function Dashboard(props: Props) {
           )}
         </section>
 
-        <section className="mt-8 rounded-2xl border border-line bg-gradient-to-br from-card to-brand-soft/40 p-5">
-          <div className="flex flex-wrap items-start justify-between gap-3">
-            <div>
-              <div
-                ref={weeklyInfoRef}
-                className="relative flex w-fit items-center gap-2"
-              >
-                <h2 className="text-base font-black tracking-tight text-ink">
-                  Resumo de 7 dias
-                </h2>
-                <button
-                  type="button"
-                  className="grid size-[18px] place-items-center rounded-full border border-border bg-card text-[10px] font-black text-muted transition-colors hover:border-brand hover:text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/30"
-                  onClick={() => setWeeklyInfoOpen((open) => !open)}
-                  aria-label="Como é calculado o resumo de 7 dias"
-                  aria-expanded={weeklyInfoOpen}
+        <section className="relative mt-8 overflow-hidden rounded-2xl border border-line bg-gradient-to-br from-card to-brand-soft/40 p-5">
+          <div
+            className={weeklySummaryLocked ? "pointer-events-none select-none blur-sm" : ""}
+            aria-hidden={weeklySummaryLocked}
+          >
+            <div className="flex flex-wrap items-start justify-between gap-3">
+              <div>
+                <div
+                  ref={weeklyInfoRef}
+                  className="relative flex w-fit items-center gap-2"
                 >
-                  !
-                </button>
-                {weeklyInfoOpen && (
-                  <div
-                    role="tooltip"
-                    className="absolute left-0 top-full z-30 mt-2 w-[250px] max-w-[calc(100vw-3rem)] rounded-xl border border-border bg-card p-3 text-[11px] leading-[1.55] text-muted shadow-xl"
+                  <h2 className="text-base font-black tracking-tight text-ink">
+                    Resumo de 7 dias
+                  </h2>
+                  <button
+                    type="button"
+                    className="grid size-[18px] place-items-center rounded-full border border-border bg-card text-[10px] font-black text-muted transition-colors hover:border-brand hover:text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/30"
+                    onClick={() => setWeeklyInfoOpen((open) => !open)}
+                    aria-label="Como é calculado o resumo de 7 dias"
+                    aria-expanded={weeklyInfoOpen}
                   >
-                    A semana vai de segunda a domingo. Só entram dias com mais
-                    de 2 refeições registradas; o saldo acompanha as calorias
-                    anotadas em cada dia.
-                  </div>
+                    !
+                  </button>
+                  {weeklyInfoOpen && (
+                    <div
+                      role="tooltip"
+                      className="absolute left-0 top-full z-30 mt-2 w-[250px] max-w-[calc(100vw-3rem)] rounded-xl border border-border bg-card p-3 text-[11px] leading-[1.55] text-muted shadow-xl"
+                    >
+                      A semana vai de segunda a domingo. Só entram dias com
+                      mais de 2 refeições registradas; o saldo acompanha as
+                      calorias anotadas em cada dia.
+                    </div>
+                  )}
+                </div>
+                <p className="mt-1 text-[11px] text-muted">
+                  {displayedWeeklyDaysCount}{" "}
+                  {displayedWeeklyDaysCount === 1
+                    ? "dia contabilizado"
+                    : "dias contabilizados"}
+                </p>
+              </div>
+            </div>
+
+            <div className="mt-4 grid grid-cols-2 divide-x divide-line rounded-xl border border-line bg-card">
+              <div className="min-w-0 p-4">
+                <p className="text-[10px] font-bold text-muted">
+                  {displayedWeeklyDifference > 0
+                    ? "Déficit acumulado"
+                    : displayedWeeklyDifference < 0
+                      ? "Superávit acumulado"
+                      : "Saldo equilibrado"}
+                </p>
+                {mealsLoading ? (
+                  <span className="mt-2 block h-7 w-24 animate-pulse rounded bg-line" />
+                ) : (
+                  <strong className="mt-1 block truncate text-2xl font-black tracking-tight text-brand-dark">
+                    {Math.abs(displayedWeeklyDifference).toLocaleString("pt-BR")}{" "}
+                    <span className="text-xs font-bold text-muted">kcal</span>
+                  </strong>
                 )}
               </div>
-              <p className="mt-1 text-[11px] text-muted">
-                 {weeklyDaysCount}{" "}
-                {weeklyDaysCount === 1 ? "dia contabilizado" : "dias contabilizados"}
-              </p>
+
+              <div className="min-w-0 p-4">
+                <p className="text-[10px] font-bold text-muted">
+                  Equivalência estimada
+                </p>
+                {mealsLoading ? (
+                  <span className="mt-2 block h-7 w-20 animate-pulse rounded bg-line" />
+                ) : (
+                  <strong className="mt-1 block truncate text-2xl font-black tracking-tight text-brand-dark">
+                    {Math.abs(displayedWeeklyDifference / 7700).toLocaleString("pt-BR", {
+                      minimumFractionDigits: 2,
+                      maximumFractionDigits: 2,
+                    })}{" "}
+                    <span className="text-xs font-bold text-muted">kg</span>
+                  </strong>
+                )}
+              </div>
             </div>
+            <p className="mt-3 text-[10px] text-muted">
+              Estimativa aproximada · 7.700 kcal ≈ 1 kg.
+            </p>
           </div>
 
-          <div className="mt-4 grid grid-cols-2 divide-x divide-line rounded-xl border border-line bg-card">
-            <div className="min-w-0 p-4">
-              <p className="text-[10px] font-bold text-muted">
-                {weeklyDifference > 0
-                  ? "Déficit acumulado"
-                  : weeklyDifference < 0
-                    ? "Superávit acumulado"
-                    : "Saldo equilibrado"}
-              </p>
-              {mealsLoading ? (
-                <span className="mt-2 block h-7 w-24 animate-pulse rounded bg-line" />
-              ) : (
-                <strong className="mt-1 block truncate text-2xl font-black tracking-tight text-brand-dark">
-                  {Math.abs(weeklyDifference).toLocaleString("pt-BR")}{" "}
-                  <span className="text-xs font-bold text-muted">kcal</span>
-                </strong>
-              )}
+          {weeklySummaryLocked && (
+            <div className="absolute inset-0 z-10 grid place-items-center bg-card/65 p-4 text-center backdrop-blur-[2px]">
+              <div className="max-w-[280px]">
+                <p className="text-sm font-black text-ink">
+                  Entre para ver seu resumo semanal
+                </p>
+                <p className="mt-1 text-xs leading-relaxed text-muted">
+                  Crie uma conta ou entre para acompanhar seu saldo de calorias.
+                </p>
+                <Link
+                  href="/auth"
+                  className="mt-3 inline-flex min-h-10 items-center justify-center rounded-xl bg-brand-dark px-4 py-2 text-xs font-extrabold text-white transition-colors hover:bg-brand"
+                >
+                  Entrar ou criar conta
+                </Link>
+              </div>
             </div>
-
-            <div className="min-w-0 p-4">
-              <p className="text-[10px] font-bold text-muted">
-                Equivalência estimada
-              </p>
-              {mealsLoading ? (
-                <span className="mt-2 block h-7 w-20 animate-pulse rounded bg-line" />
-              ) : (
-                <strong className="mt-1 block truncate text-2xl font-black tracking-tight text-brand-dark">
-                  {Math.abs(weeklyDifference / 7700).toLocaleString("pt-BR", {
-                    minimumFractionDigits: 2,
-                    maximumFractionDigits: 2,
-                  })}{" "}
-                  <span className="text-xs font-bold text-muted">kg</span>
-                </strong>
-              )}
-            </div>
-          </div>
-          <p className="mt-3 text-[10px] text-muted">
-            Estimativa aproximada · 7.700 kcal ≈ 1 kg.
-          </p>
+          )}
         </section>
       </section>
 
