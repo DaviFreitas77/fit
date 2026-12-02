@@ -111,7 +111,6 @@ export default function Home() {
         selectedDateObject={selectedDateObject}
         weekDays={app.weekDays}
         selectedDate={app.selectedDate}
-        nextWeekLocked={app.nextWeekLocked}
         onShiftWeek={app.shiftDate}
         onSelectDate={app.setSelectedDate}
         onOpenProfile={openProfile}

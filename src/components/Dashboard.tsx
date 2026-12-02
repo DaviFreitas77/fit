@@ -8,7 +8,7 @@ import { BsArrowLeftShort, BsArrowRightShort } from "react-icons/bs";
 import { FaRegUser } from "react-icons/fa";
 import { AnimatePresence, motion } from "motion/react";
 
-type WeekDay = { key: string; future: boolean; short: string; number: number };
+type WeekDay = { key: string; short: string; number: number };
 
 type Props = {
   profileName: string;
@@ -16,7 +16,6 @@ type Props = {
   selectedDateObject: Date;
   weekDays: WeekDay[];
   selectedDate: string;
-  nextWeekLocked: boolean;
   onShiftWeek: (offset: number) => void;
   onSelectDate: (key: string) => void;
   onOpenProfile: () => void;
@@ -62,7 +61,6 @@ export function Dashboard(props: Props) {
     selectedDateObject,
     weekDays,
     selectedDate,
-    nextWeekLocked,
     onShiftWeek,
     onSelectDate,
     onOpenProfile,
@@ -166,14 +164,9 @@ export function Dashboard(props: Props) {
               <button
                 type="button"
                 key={day.key}
-                className={`grid min-w-[34px] h-14 place-items-center content-center gap-1  border text-muted ${selectedDate === day.key ? "border-none text-brand-dark" : "border-transparent"} disabled:cursor-not-allowed disabled:opacity-40`}
-                disabled={day.future}
+                className={`grid min-w-[34px] h-14 place-items-center content-center gap-1  border text-muted ${selectedDate === day.key ? "border-none text-brand-dark" : "border-transparent"}`}
                 onClick={() => onSelectDate(day.key)}
-                aria-label={
-                  day.future
-                    ? `${day.short}, dia ${day.number}. Data futura indisponível`
-                    : `Selecionar ${day.short}, dia ${day.number}`
-                }
+                aria-label={`Selecionar ${day.short}, dia ${day.number}`}
                 aria-pressed={selectedDate === day.key}
               >
                 <span className="text-[9px] font-extrabold capitalize">
@@ -192,7 +185,6 @@ export function Dashboard(props: Props) {
             className="size-8 flex items-center justify-center h-14 rounded-[10px] border border-line bg-paper text-sm font-extrabold disabled:cursor-not-allowed disabled:opacity-40"
             onClick={() => onShiftWeek(7)}
             aria-label="Próxima semana"
-            disabled={nextWeekLocked}
           >
             <BsArrowRightShort size={20} />
           </button>

@@ -133,7 +133,6 @@ export function useNutritionApp() {
 
   const weekDays = useMemo(() => {
     if (!selectedDate) return [];
-    const today = dateKey(new Date());
     const selected = dateFromKey(selectedDate);
     const monday = new Date(selected);
     monday.setDate(selected.getDate() - ((selected.getDay() + 6) % 7));
@@ -142,7 +141,6 @@ export function useNutritionApp() {
       date.setDate(monday.getDate() + index);
       return {
         key: dateKey(date),
-        future: dateKey(date) > today,
         short: new Intl.DateTimeFormat("pt-BR", { weekday: "short" })
           .format(date)
           .replace(".", ""),
@@ -155,21 +153,8 @@ export function useNutritionApp() {
   function shiftDate(offset: number) {
     const date = dateFromKey(selectedDate);
     date.setDate(date.getDate() + offset);
-    const today = new Date();
-    today.setHours(12, 0, 0, 0);
-    if (date <= today) setSelectedDate(dateKey(date));
+    setSelectedDate(dateKey(date));
   }
-
-  const nextWeekLocked = useMemo(() => {
-    if (!selectedDate) return true;
-    const today = new Date();
-    const selected = dateFromKey(selectedDate);
-    const currentMonday = new Date(today);
-    currentMonday.setDate(today.getDate() - ((today.getDay() + 6) % 7));
-    const selectedMonday = new Date(selected);
-    selectedMonday.setDate(selected.getDate() - ((selected.getDay() + 6) % 7));
-    return selectedMonday >= currentMonday;
-  }, [selectedDate]);
 
   async function saveProfile(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -375,7 +360,6 @@ export function useNutritionApp() {
     macroTargets,
     weekDays,
     shiftDate,
-    nextWeekLocked,
     saveProfile,
     finishProfileSave,
     addMeal,
