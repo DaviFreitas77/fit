@@ -133,6 +133,7 @@ export function useNutritionApp() {
 
   const weekDays = useMemo(() => {
     if (!selectedDate) return [];
+    const today = dateKey(new Date());
     const selected = dateFromKey(selectedDate);
     const monday = new Date(selected);
     monday.setDate(selected.getDate() - ((selected.getDay() + 6) % 7));
@@ -141,6 +142,7 @@ export function useNutritionApp() {
       date.setDate(monday.getDate() + index);
       return {
         key: dateKey(date),
+        today: dateKey(date) === today,
         short: new Intl.DateTimeFormat("pt-BR", { weekday: "short" })
           .format(date)
           .replace(".", ""),

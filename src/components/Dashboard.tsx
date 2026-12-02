@@ -8,7 +8,7 @@ import { BsArrowLeftShort, BsArrowRightShort } from "react-icons/bs";
 import { FaRegUser } from "react-icons/fa";
 import { AnimatePresence, motion } from "motion/react";
 
-type WeekDay = { key: string; short: string; number: number };
+type WeekDay = { key: string; today: boolean; short: string; number: number };
 
 type Props = {
   profileName: string;
@@ -168,12 +168,13 @@ export function Dashboard(props: Props) {
                 onClick={() => onSelectDate(day.key)}
                 aria-label={`Selecionar ${day.short}, dia ${day.number}`}
                 aria-pressed={selectedDate === day.key}
+                aria-current={day.today ? "date" : undefined}
               >
                 <span className="text-[9px] font-extrabold capitalize">
                   {day.short}
                 </span>
                 <strong
-                  className={`grid size-7 place-items-center rounded-sm text-xs ${selectedDate === day.key ? "bg-brand-dark text-white" : "text-ink "}`}
+                  className={`grid size-7 place-items-center rounded-sm text-xs ${selectedDate === day.key ? "bg-brand-dark text-white" : day.today ? "text-brand-dark" : "text-ink"}`}
                 >
                   {day.number}
                 </strong>
