@@ -42,17 +42,14 @@ export function MealModal({ open, description, draft, analyzing, saving, error, 
       exit={{ opacity: 0 }}
     >
       <motion.form
-        className="max-h-[92vh] max-h-[92dvh] w-full max-w-[560px] overscroll-contain overflow-y-auto rounded-t-[22px] bg-card px-4 pb-[calc(1.5rem+env(safe-area-inset-bottom))] pt-5 shadow-2xl md:rounded-[18px] md:p-6"
+        className="max-h-[92vh] max-h-[92dvh] w-full max-w-[560px] overflow-y-auto rounded-t-[22px] bg-card px-4 pb-6 pt-5 shadow-2xl md:rounded-[18px] md:p-6"
         onSubmit={onSubmit}
         onMouseDown={(event) => event.stopPropagation()}
         variants={formVariants}
         initial="hidden"
         animate="visible"
       >
-        <motion.div
-          className="sticky top-0 z-10 -mx-4 -mt-5 mb-[14px] flex items-start justify-between gap-3 bg-card px-4 pb-3 pt-[max(1.25rem,env(safe-area-inset-top))] md:static md:mx-0 md:mt-0 md:px-0 md:pt-0 md:pb-0"
-          variants={itemVariants}
-        >
+        <motion.div className="mb-[14px] flex items-start justify-between" variants={itemVariants}>
           <div>
             <p className="mb-[5px] text-xs font-black  text-brand">Novo registro</p>
             <h2 className="m-0 text-xl font-black">Adicionar alimento</h2>
