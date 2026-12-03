@@ -2,12 +2,17 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { formatDate, type Meal } from "@/lib/nutrition";
+import { dateKey, formatDate, type Meal } from "@/lib/nutrition";
 import { themeColors } from "@/lib/theme";
 import { MealListSkeleton } from "@/components/meal/MealListSkeleton";
-import { BsArrowLeftShort, BsArrowRightShort } from "react-icons/bs";
+import {
+  BsArrowLeftShort,
+  BsArrowRightShort,
+  BsLockFill,
+} from "react-icons/bs";
 import { FaRegUser } from "react-icons/fa";
 import { AnimatePresence, motion } from "motion/react";
+import { useNutritionApp } from "@/hooks/useNutritionApp";
 
 type WeekDay = { key: string; today: boolean; short: string; number: number };
 
@@ -43,7 +48,11 @@ export function Dashboard(props: Props) {
   const [selectedMeal, setSelectedMeal] = useState<Meal | null>(null);
   const bmrInfoRef = useRef<HTMLDivElement>(null);
   const maintenanceInfoRef = useRef<HTMLDivElement>(null);
+  const app = useNutritionApp();
   const weeklyInfoRef = useRef<HTMLDivElement>(null);
+  const lastDay = app.weekDays[app.weekDays.length - 1];
+  const today = dateKey(new Date());
+  const weeklySummaryAvailable = today === lastDay?.key;
 
   useEffect(() => {
     if (!bmrInfoOpen && !maintenanceInfoOpen && !weeklyInfoOpen) return;
@@ -95,9 +104,7 @@ export function Dashboard(props: Props) {
   const displayedWeeklyDifference = weeklySummaryLocked
     ? 2450
     : weeklyDifference;
-  const displayedWeeklyDaysCount = weeklySummaryLocked
-    ? 4
-    : weeklyDaysCount;
+  const displayedWeeklyDaysCount = weeklySummaryLocked ? 4 : weeklyDaysCount;
 
   return (
     <motion.main
@@ -245,22 +252,49 @@ export function Dashboard(props: Props) {
             </div>
             <div className="mt-4 grid grid-cols-3 gap-3 border-t border-line pt-4">
               {[
-                { label: "Proteína", total: totals.protein, target: macroTargets.protein, color: "bg-brand" },
-                { label: "Carbos", total: totals.carbs, target: macroTargets.carbs, color: "bg-carbs" },
-                { label: "Gorduras", total: totals.fat, target: macroTargets.fat, color: "bg-fat" },
+                {
+                  label: "Proteína",
+                  total: totals.protein,
+                  target: macroTargets.protein,
+                  color: "bg-brand",
+                },
+                {
+                  label: "Carbos",
+                  total: totals.carbs,
+                  target: macroTargets.carbs,
+                  color: "bg-carbs",
+                },
+                {
+                  label: "Gorduras",
+                  total: totals.fat,
+                  target: macroTargets.fat,
+                  color: "bg-fat",
+                },
               ].map((macro) => (
                 <div className="min-w-0" key={macro.label}>
                   <div className="mb-2 h-1 rounded-full bg-line">
                     {!mealsLoading && (
-                      <div className={`h-full rounded-full ${macro.color}`} style={{ width: `${Math.min((macro.total / macro.target) * 100, 100)}%` }} />
+                      <div
+                        className={`h-full rounded-full ${macro.color}`}
+                        style={{
+                          width: `${Math.min((macro.total / macro.target) * 100, 100)}%`,
+                        }}
+                      />
                     )}
                   </div>
-                  <span className="block truncate text-[10px] font-extrabold text-muted">{macro.label}</span>
+                  <span className="block truncate text-[10px] font-extrabold text-muted">
+                    {macro.label}
+                  </span>
                   <strong className="mt-0.5 block text-xs">
                     {mealsLoading ? (
                       <span className="inline-block h-3 w-16 animate-pulse rounded bg-line align-middle" />
                     ) : (
-                      <>{macro.total}g<span className="font-normal text-muted">/{macro.target}g</span></>
+                      <>
+                        {macro.total}g
+                        <span className="font-normal text-muted">
+                          /{macro.target}g
+                        </span>
+                      </>
                     )}
                   </strong>
                 </div>
@@ -290,13 +324,19 @@ export function Dashboard(props: Props) {
                   role="tooltip"
                   className="absolute bottom-full left-0 z-30 mb-2 w-[220px] rounded-xl border border-border bg-card p-3 text-[11px] leading-[1.55] text-muted shadow-xl"
                 >
-                  <strong className="mb-1 block text-xs text-primary">Gasto energético diário</strong>
-                  Estimativa das calorias que você gasta por dia considerando sua taxa basal e seu nível de atividade.
+                  <strong className="mb-1 block text-xs text-primary">
+                    Gasto energético diário
+                  </strong>
+                  Estimativa das calorias que você gasta por dia considerando
+                  sua taxa basal e seu nível de atividade.
                 </div>
               )}
             </div>
             <div className="h-11 w-px bg-line xl:hidden" />
-            <div ref={bmrInfoRef} className="relative pl-4 xl:border-t xl:border-line xl:pl-0 xl:pt-3">
+            <div
+              ref={bmrInfoRef}
+              className="relative pl-4 xl:border-t xl:border-line xl:pl-0 xl:pt-3"
+            >
               <div className="mb-[5px] flex items-center gap-1.5">
                 <p className="text-[11px] text-muted">Taxa basal</p>
                 <button
@@ -317,13 +357,16 @@ export function Dashboard(props: Props) {
                   role="tooltip"
                   className="absolute bottom-full right-0 z-30 mb-2 w-[220px] rounded-xl border border-border bg-card p-3 text-[11px] leading-[1.55] text-muted shadow-xl xl:left-0 xl:right-auto"
                 >
-                  <strong className="mb-1 block text-xs text-primary">Taxa metabólica basal</strong>
-                  Quantidade estimada de calorias que seu corpo usa em repouso para manter funções essenciais, como respirar e manter a temperatura.
+                  <strong className="mb-1 block text-xs text-primary">
+                    Taxa metabólica basal
+                  </strong>
+                  Quantidade estimada de calorias que seu corpo usa em repouso
+                  para manter funções essenciais, como respirar e manter a
+                  temperatura.
                 </div>
               )}
             </div>
           </section>
-
         </div>
 
         <section className="mt-[22px]">
@@ -364,7 +407,10 @@ export function Dashboard(props: Props) {
                   key={meal.id}
                   initial={{ opacity: 0, y: 8 }}
                   animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.3, delay: Math.min(meals.indexOf(meal), 5) * 0.06 }}
+                  transition={{
+                    duration: 0.3,
+                    delay: Math.min(meals.indexOf(meal), 5) * 0.06,
+                  }}
                   role="button"
                   tabIndex={0}
                   onClick={() => setSelectedMeal(meal)}
@@ -395,9 +441,8 @@ export function Dashboard(props: Props) {
                     {meal.calories} kcal
                   </strong>
                   <button
-                  
                     type="button"
-                  className="hidden size-[30px] place-items-center rounded-full bg-line text-[18px] text-muted md:grid"
+                    className="hidden size-[30px] place-items-center rounded-full bg-line text-[18px] text-muted md:grid"
                     onClick={(event) => {
                       event.stopPropagation();
                       onRemoveMeal(meal.id);
@@ -414,7 +459,11 @@ export function Dashboard(props: Props) {
 
         <section className="relative mt-8 overflow-hidden rounded-2xl border border-line bg-gradient-to-br from-card to-brand-soft/40 p-5">
           <div
-            className={weeklySummaryLocked ? "pointer-events-none select-none blur-sm" : ""}
+            className={
+              weeklySummaryLocked
+                ? "pointer-events-none select-none blur-sm"
+                : ""
+            }
             aria-hidden={weeklySummaryLocked}
           >
             <div className="flex flex-wrap items-start justify-between gap-3">
@@ -440,9 +489,9 @@ export function Dashboard(props: Props) {
                       role="tooltip"
                       className="absolute left-0 top-full z-30 mt-2 w-[250px] max-w-[calc(100vw-3rem)] rounded-xl border border-border bg-card p-3 text-[11px] leading-[1.55] text-muted shadow-xl"
                     >
-                      A semana vai de segunda a domingo. Só entram dias com
-                      mais de 2 refeições registradas; o saldo acompanha as
-                      calorias anotadas em cada dia.
+                      A semana vai de segunda a domingo. Só entram dias com mais
+                      de 2 refeições registradas; o saldo acompanha as calorias
+                      anotadas em cada dia.
                     </div>
                   )}
                 </div>
@@ -468,7 +517,11 @@ export function Dashboard(props: Props) {
                   <span className="mt-2 block h-7 w-24 animate-pulse rounded bg-line" />
                 ) : (
                   <strong className="mt-1 block truncate text-2xl font-black tracking-tight text-brand-dark">
-                    {Math.abs(displayedWeeklyDifference).toLocaleString("pt-BR")}{" "}
+                    <span className={weeklySummaryAvailable ? "" : "blur-sm"}>
+                      {Math.abs(displayedWeeklyDifference).toLocaleString(
+                        "pt-BR",
+                      )}
+                    </span>{" "}
                     <span className="text-xs font-bold text-muted">kcal</span>
                   </strong>
                 )}
@@ -482,15 +535,29 @@ export function Dashboard(props: Props) {
                   <span className="mt-2 block h-7 w-20 animate-pulse rounded bg-line" />
                 ) : (
                   <strong className="mt-1 block truncate text-2xl font-black tracking-tight text-brand-dark">
-                    {Math.abs(displayedWeeklyDifference / 7700).toLocaleString("pt-BR", {
-                      minimumFractionDigits: 2,
-                      maximumFractionDigits: 2,
-                    })}{" "}
+                    <span className={weeklySummaryAvailable ? "" : "blur-sm"}>
+                      {Math.abs(displayedWeeklyDifference / 7700).toLocaleString(
+                        "pt-BR",
+                        {
+                          minimumFractionDigits: 2,
+                          maximumFractionDigits: 2,
+                        },
+                      )}
+                    </span>{" "}
                     <span className="text-xs font-bold text-muted">kg</span>
                   </strong>
                 )}
               </div>
             </div>
+            {!weeklySummaryAvailable && (
+              <p className="mt-3 flex items-center gap-2 rounded-xl border border-brand/15 bg-brand-soft/60 px-3 py-2.5 text-xs font-semibold text-brand-dark">
+                <BsLockFill
+                  className="shrink-0 text-brand"
+                  aria-hidden="true"
+                />
+                O resumo semanal libera no domingo, último dia da semana.
+              </p>
+            )}
             <p className="mt-3 text-[10px] text-muted">
               Estimativa aproximada · 7.700 kcal ≈ 1 kg.
             </p>
@@ -538,47 +605,62 @@ export function Dashboard(props: Props) {
               exit={{ opacity: 0, y: 12, scale: 0.98 }}
               transition={{ duration: 0.22, ease: "easeOut" }}
             >
-            <div className="flex items-start justify-between">
-              <div>
-                <p className="mb-1 text-xs font-black  text-brand">Detalhes da refeição</p>
-                <h2 id="meal-details-title" className="m-0 text-xl font-black">{selectedMeal.name}</h2>
-                <p className="mt-1 text-xs text-muted">{selectedMeal.category} · {selectedMeal.time}</p>
+              <div className="flex items-start justify-between">
+                <div>
+                  <p className="mb-1 text-xs font-black  text-brand">
+                    Detalhes da refeição
+                  </p>
+                  <h2
+                    id="meal-details-title"
+                    className="m-0 text-xl font-black"
+                  >
+                    {selectedMeal.name}
+                  </h2>
+                  <p className="mt-1 text-xs text-muted">
+                    {selectedMeal.category} · {selectedMeal.time}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  className="grid size-[34px] place-items-center rounded-full border border-border bg-card text-xl text-muted"
+                  onClick={() => setSelectedMeal(null)}
+                  aria-label="Fechar detalhes"
+                >
+                  ×
+                </button>
+              </div>
+              <div className="mt-5 grid gap-2">
+                {selectedMeal.foods.length > 0 ? (
+                  selectedMeal.foods.map((food, index) => (
+                    <div
+                      key={`${food.name}-${index}`}
+                      className="flex items-center justify-between rounded-xl bg-surface px-3 py-3 text-xs"
+                    >
+                      <span>{food.name}</span>
+                      <strong>{food.calories} kcal</strong>
+                    </div>
+                  ))
+                ) : (
+                  <p className="rounded-xl bg-surface p-3 text-xs text-muted">
+                    Os alimentos individuais não foram informados para esta
+                    refeição.
+                  </p>
+                )}
+              </div>
+              <div className="mt-3 flex items-center justify-between border-t border-border pt-3 text-sm">
+                <strong>Total</strong>
+                <strong>{selectedMeal.calories} kcal</strong>
               </div>
               <button
                 type="button"
-                className="grid size-[34px] place-items-center rounded-full border border-border bg-card text-xl text-muted"
-                onClick={() => setSelectedMeal(null)}
-                aria-label="Fechar detalhes"
+                className="mt-5 min-h-11 w-full rounded-xl border border-red-200 bg-red-50 text-sm font-bold text-red-600 md:hidden"
+                onClick={() => {
+                  onRemoveMeal(selectedMeal.id);
+                  setSelectedMeal(null);
+                }}
               >
-                ×
+                Excluir
               </button>
-            </div>
-            <div className="mt-5 grid gap-2">
-              {selectedMeal.foods.length > 0 ? selectedMeal.foods.map((food, index) => (
-                <div key={`${food.name}-${index}`} className="flex items-center justify-between rounded-xl bg-surface px-3 py-3 text-xs">
-                  <span>{food.name}</span>
-                  <strong>{food.calories} kcal</strong>
-                </div>
-              )) : (
-                <p className="rounded-xl bg-surface p-3 text-xs text-muted">
-                  Os alimentos individuais não foram informados para esta refeição.
-                </p>
-              )}
-            </div>
-            <div className="mt-3 flex items-center justify-between border-t border-border pt-3 text-sm">
-              <strong>Total</strong>
-              <strong>{selectedMeal.calories} kcal</strong>
-            </div>
-            <button
-              type="button"
-              className="mt-5 min-h-11 w-full rounded-xl border border-red-200 bg-red-50 text-sm font-bold text-red-600 md:hidden"
-              onClick={() => {
-                onRemoveMeal(selectedMeal.id);
-                setSelectedMeal(null);
-              }}
-            >
-              Excluir
-            </button>
             </motion.div>
           </motion.div>
         )}

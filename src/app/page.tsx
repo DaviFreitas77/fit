@@ -18,6 +18,8 @@ export default function Home() {
   const queryClient = useQueryClient();
   const app = useNutritionApp();
   const { data: meals, isLoading: mealsLoading } = useMeals();
+
+
   const {
     allMeals,
     finishProfileSave,
@@ -67,18 +69,17 @@ export default function Home() {
   }
 
   let calories = 0;
-  for(const day of daysWithMoreThanTwoMeals){
-    for(const meal of meals ?? []){
-      if(dateKey(dateFromStored(meal.createdAt)) === day.key){
+  for (const day of daysWithMoreThanTwoMeals) {
+    for (const meal of meals ?? []) {
+      if (dateKey(dateFromStored(meal.createdAt)) === day.key) {
         calories += meal.calories;
       }
     }
   }
 
-const daysCount = daysWithMoreThanTwoMeals.length;
-const totalDifference =
-  (app.target - app.profile.goal) * daysCount - calories;
-  
+  const daysCount = daysWithMoreThanTwoMeals.length;
+  const totalDifference =
+    (app.target - app.profile.goal) * daysCount - calories;
 
   useEffect(() => {
     if (isPending || !isAuthenticated || !loaded || !profileConfigured) {
