@@ -61,7 +61,7 @@ export default function Home() {
       }
     }
 
-    if (mealCount > 2) {
+    if (mealCount >= 2) {
       daysWithMoreThanTwoMeals.push(day);
     }
   }
@@ -79,9 +79,6 @@ const daysCount = daysWithMoreThanTwoMeals.length;
 const totalDifference =
   (app.target - app.profile.goal) * daysCount - calories;
   
-  console.log(totalDifference)
-
-  console.log("Total calories for days with more than 2 meals:", daysWithMoreThanTwoMeals.length, calories);
 
   useEffect(() => {
     if (isPending || !isAuthenticated || !loaded || !profileConfigured) {
