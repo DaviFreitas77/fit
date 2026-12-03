@@ -30,6 +30,7 @@ export function ProfileModal({
 
   const router = useRouter();
   const [loggingOut, setLoggingOut] = useState(false);
+  const [logoutError, setLogoutError] = useState(false);
   if (!open) return null;
   const itemVariants = {
     hidden: { opacity: 0, y: 10 },
@@ -42,24 +43,31 @@ export function ProfileModal({
 
   const logOut = async () => {
     setLoggingOut(true);
-    await authClient.signOut(
-      {
-        callbackURL: "/",
-      },
-      {
-        onRequest: () => {
-          setLoggingOut(true);
+    setLogoutError(false);
+
+    try {
+      await authClient.signOut(
+        {
+          callbackURL: "/",
         },
-        onSuccess: () => {
-          console.log("Logged out successfully.");
-          router.push("/");
+        {
+          onSuccess: () => {
+            onClose();
+            router.replace("/");
+            router.refresh();
+          },
+          onError: (error) => {
+            console.error("Error logging out:", error);
+            setLogoutError(true);
+            setLoggingOut(false);
+          },
         },
-        onError: (error) => {
-          console.error("Error logging out:", error);
-          setLoggingOut(false);
-        },
-      },
-    );
+      );
+    } catch (error) {
+      console.error("Error logging out:", error);
+      setLogoutError(true);
+      setLoggingOut(false);
+    }
   };
 
   return (
@@ -108,6 +116,7 @@ export function ProfileModal({
             submitLabel="Salvar perfil"
             logOut={logOut}
             loggingOut={loggingOut}
+            logoutError={logoutError}
           />
         </motion.div>
       </motion.div>

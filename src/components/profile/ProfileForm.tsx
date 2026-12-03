@@ -12,6 +12,7 @@ type Props = {
   onSubmit: (event: FormEvent<HTMLFormElement>) => void;
   logOut? : () => void; 
   loggingOut?: boolean;
+  logoutError?: boolean;
   saving?: boolean;
   
   submitLabel: string;
@@ -24,6 +25,7 @@ export function ProfileForm({
   onSubmit,
   logOut,
   loggingOut = false,
+  logoutError = false,
   saving = false,
   submitLabel,
 }: Props) {
@@ -151,6 +153,11 @@ export function ProfileForm({
         {loggingOut && <Spinner />}
         {loggingOut ? "Saindo..." : isAuthenticated ? "Sair" : "Criar conta ou entrar"}
       </button>
+      {logoutError && (
+        <p className="mt-2 text-center text-xs font-semibold text-red-600" role="alert">
+          Não foi possível sair. Verifique sua conexão e tente novamente.
+        </p>
+      )}
     </form>
   );
 }
