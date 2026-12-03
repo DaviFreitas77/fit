@@ -27,6 +27,9 @@ export default function Home() {
     profile,
     profileConfigured,
     profileSaving,
+    profileHydrated,
+    profileLoadError,
+    retryProfileLoad,
   } = app;
 
   const visibleMeals = isPending
@@ -82,7 +85,13 @@ export default function Home() {
     (app.target - app.profile.goal) * daysCount - calories;
 
   useEffect(() => {
-    if (isPending || !isAuthenticated || !loaded || !profileConfigured) {
+    if (
+      isPending ||
+      !isAuthenticated ||
+      !loaded ||
+      !profileConfigured ||
+      !profileHydrated
+    ) {
       return;
     }
 
@@ -107,12 +116,41 @@ export default function Home() {
     loaded,
     profileConfigured,
     profileSaving,
+    profileHydrated,
     profile,
     allMeals,
     finishProfileSave,
     queryClient,
     user?.id,
   ]);
+
+  if (isAuthenticated && !profileHydrated) {
+    return (
+      <main className="grid min-h-screen place-items-center bg-canvas p-6">
+        <section className="max-w-sm rounded-2xl border border-border bg-card p-6 text-center shadow-lg">
+          <h1 className="text-lg font-black text-ink">
+            {profileLoadError
+              ? "Não foi possível carregar seu perfil"
+              : "Carregando seu perfil..."}
+          </h1>
+          {profileLoadError && (
+            <>
+              <p className="mt-2 text-sm text-muted">
+                Confira sua conexão e tente novamente.
+              </p>
+              <button
+                type="button"
+                className="mt-4 min-h-10 rounded-xl bg-brand-dark px-4 text-sm font-bold text-white"
+                onClick={retryProfileLoad}
+              >
+                Tentar novamente
+              </button>
+            </>
+          )}
+        </section>
+      </main>
+    );
+  }
 
   if (!app.loaded || !app.profileConfigured) {
     return (

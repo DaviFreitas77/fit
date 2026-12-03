@@ -4,6 +4,56 @@ import { headers } from "next/headers";
 import { ProfileDTO } from "../dtos/user/user-dto";
 import { MealAnalysisDTO } from "../dtos/meals/analyze-meal-dto";
 
+export async function getAppProfile() {
+  const session = await auth.api.getSession({
+    headers: await headers(),
+  });
+
+  if (!session) {
+    return Response.json({ error: "Usuário não autenticado" }, { status: 401 });
+  }
+
+  const user = await prisma.user.findUnique({
+    where: { id: session.user.id },
+    select: {
+      name: true,
+      age: true,
+      weight: true,
+      height: true,
+      gender: true,
+      activity: true,
+      goal: true,
+    },
+  });
+
+  if (!user) {
+    return Response.json({ error: "Usuário não encontrado" }, { status: 404 });
+  }
+
+  if (
+    user.age === null ||
+    user.weight === null ||
+    user.height === null ||
+    (user.gender !== "male" && user.gender !== "female") ||
+    user.activity === null ||
+    user.goal === null
+  ) {
+    return Response.json({ profile: null });
+  }
+
+  return Response.json({
+    profile: {
+      name: user.name,
+      age: user.age,
+      weight: user.weight,
+      height: user.height,
+      sex: user.gender,
+      activity: user.activity,
+      goal: user.goal,
+    },
+  });
+}
+
 export async function syncApp(request: Request) {
   const session = await auth.api.getSession({
     headers: await headers(),

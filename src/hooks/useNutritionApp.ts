@@ -25,7 +25,7 @@ import { deleteMeal, mealsQueryKey } from "./useMeals";
 
 
 export function useNutritionApp() {
-  const { user, isAuthenticated } = useUser();
+  const { user, isAuthenticated, isPending } = useUser();
   const queryClient = useQueryClient();
   const [profile, setProfile] = useState<Profile>(defaultProfile);
   const [days, setDays] = useState<DayData>({});
@@ -35,6 +35,11 @@ export function useNutritionApp() {
   const [loaded, setLoaded] = useState(false);
   const [profileConfigured, setProfileConfigured] = useState(false);
   const [profileSaving, setProfileSaving] = useState(false);
+  const [profileLoadedForUser, setProfileLoadedForUser] = useState<string | null>(
+    null,
+  );
+  const [profileLoadError, setProfileLoadError] = useState(false);
+  const [profileLoadRetry, setProfileLoadRetry] = useState(0);
   const profileSavePending = useRef(false);
   const [greeting, setGreeting] = useState("Olá");
   const [activityChoice, setActivityChoice] = useState(1.55);
@@ -76,6 +81,55 @@ export function useNutritionApp() {
       setLoaded(true);
     });
   }, []);
+
+  useEffect(() => {
+    if (!loaded || isPending || !isAuthenticated || !user?.id) return;
+    const userId: string = user.id;
+
+    let active = true;
+
+    async function loadProfile() {
+      try {
+        const response = await fetch("/api/sync", {
+          method: "GET",
+          cache: "no-store",
+        });
+        const data: { error?: string; profile: Profile | null } =
+          await response.json();
+
+        if (!response.ok) {
+          throw new Error(data.error || "Não foi possível carregar o perfil.");
+        }
+
+        if (!active) return;
+
+        if (data.profile) {
+          const savedProfile = data.profile;
+          setProfile(savedProfile);
+          setActivityChoice(savedProfile.activity);
+          setProfileConfigured(Boolean(savedProfile.name));
+        }
+
+        setProfileLoadedForUser(userId);
+      } catch (error) {
+        if (!active) return;
+        console.error("Erro ao carregar perfil:", error);
+        setProfileLoadError(true);
+      }
+    }
+
+    void loadProfile();
+
+    return () => {
+      active = false;
+    };
+  }, [
+    loaded,
+    isPending,
+    isAuthenticated,
+    user?.id,
+    profileLoadRetry,
+  ]);
 
   useEffect(() => {
     if (loaded)
@@ -176,6 +230,14 @@ const previousWeekDays = useMemo(() => {
     const date = dateFromKey(selectedDate);
     date.setDate(date.getDate() + offset);
     setSelectedDate(dateKey(date));
+  }
+
+  const profileHydrated =
+    !isAuthenticated || profileLoadedForUser === user?.id;
+
+  function retryProfileLoad() {
+    setProfileLoadError(false);
+    setProfileLoadRetry((attempt) => attempt + 1);
   }
 
   async function saveProfile(event: FormEvent<HTMLFormElement>) {
@@ -361,6 +423,9 @@ const previousWeekDays = useMemo(() => {
     loaded,
     profileConfigured,
     profileSaving,
+    profileHydrated,
+    profileLoadError,
+    retryProfileLoad,
     greeting,
     activityChoice,
     setActivityChoice,

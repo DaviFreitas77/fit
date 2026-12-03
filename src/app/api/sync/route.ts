@@ -1,1 +1,1 @@
-export { POST } from "../controllers/sync-app-controller";
+export { GET, POST } from "../controllers/sync-app-controller";

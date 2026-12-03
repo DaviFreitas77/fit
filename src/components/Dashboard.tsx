@@ -12,7 +12,6 @@ import {
 } from "react-icons/bs";
 import { FaRegUser } from "react-icons/fa";
 import { AnimatePresence, motion } from "motion/react";
-import { useNutritionApp } from "@/hooks/useNutritionApp";
 
 type WeekDay = { key: string; today: boolean; short: string; number: number };
 
@@ -48,11 +47,8 @@ export function Dashboard(props: Props) {
   const [selectedMeal, setSelectedMeal] = useState<Meal | null>(null);
   const bmrInfoRef = useRef<HTMLDivElement>(null);
   const maintenanceInfoRef = useRef<HTMLDivElement>(null);
-  const app = useNutritionApp();
   const weeklyInfoRef = useRef<HTMLDivElement>(null);
-  const lastDay = app.weekDays[app.weekDays.length - 1];
   const today = dateKey(new Date());
-  const weeklySummaryAvailable = today === lastDay?.key;
 
   useEffect(() => {
     if (!bmrInfoOpen && !maintenanceInfoOpen && !weeklyInfoOpen) return;
@@ -97,6 +93,8 @@ export function Dashboard(props: Props) {
     onOpenMeal,
     onRemoveMeal,
   } = props;
+  const lastDay = weekDays[weekDays.length - 1];
+  const weeklySummaryAvailable = today === lastDay?.key;
 
   const ring = {
     background: `conic-gradient(${themeColors.brand} ${progress * 3.6}deg, ${themeColors.line} 0deg)`,
