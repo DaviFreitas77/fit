@@ -193,7 +193,7 @@ export default function Home() {
         mealsLoading={isPending || (isAuthenticated && mealsLoading)}
         progress={
           app.target > 0
-            ? Math.min((visibleTotals.calories / app.target) * 100, 100)
+          ? Math.min((visibleTotals.calories / app.target) * 100, 100)
             : 0
         }
         maintenance={app.maintenance}

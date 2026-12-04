@@ -19,7 +19,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="pt-BR"
       className={`${sora.variable} min-h-[100dvh] antialiased`}
     >
-      <body suppressHydrationWarning className="min-h-[100dvh] flex flex-col font-[var(--font-sora)] text-[#1a241f]">
+      <body suppressHydrationWarning className="min-h-[100dvh] flex flex-col  font-[var(--font-sora)] text-[#1a241f]">
         <Providers>{children}</Providers>
       </body>
     </html>

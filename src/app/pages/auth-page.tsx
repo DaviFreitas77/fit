@@ -17,7 +17,7 @@ export default function AuthPage() {
   };
 
   return (
-    <main className="relative min-h-[100dvh] bg-white lg:grid lg:grid-cols-[44%_56%]">
+    <main className="relative min-h-[100dvh] lg:grid lg:grid-cols-[44%_56%]">
       <div className="grid min-h-[100dvh] place-items-center px-5 pt-[max(2rem,env(safe-area-inset-top))] pb-[max(2rem,env(safe-area-inset-bottom))] sm:px-10 lg:px-12">
         <div className="w-full max-w-[430px]">
           <section className="w-full">
