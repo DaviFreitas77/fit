@@ -52,6 +52,7 @@ export function ProfileModal({
         },
         {
           onSuccess: () => {
+            setLoggingOut(false);
             onClose();
             router.replace("/");
             router.refresh();
@@ -66,6 +67,7 @@ export function ProfileModal({
     } catch (error) {
       console.error("Error logging out:", error);
       setLogoutError(true);
+    } finally {
       setLoggingOut(false);
     }
   };
