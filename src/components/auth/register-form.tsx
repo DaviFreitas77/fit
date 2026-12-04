@@ -13,6 +13,7 @@ export default function RegisterForm() {
   const router = useRouter();
   const [showPassword, setShowPassword] = useState(false);
   const [formError, setFormError] = useState("");
+  const [hasDateOfBirth, setHasDateOfBirth] = useState(false);
   const {
     register,
     handleSubmit,
@@ -58,13 +59,26 @@ export default function RegisterForm() {
       )}
 
       <label className="sr-only" htmlFor="register-birthdate">Data de nascimento</label>
-      <input
-        {...register("dateOfBirth")}
-        id="register-birthdate"
-        type="date"
-        autoComplete="bday"
-        className="h-[50px] w-full rounded-[14px] border border-[#dde5df] bg-[#fafbfa] px-4 text-[13px] font-semibold"
-      />
+      <div className="relative">
+        <input
+          {...register("dateOfBirth", {
+            onChange: (event) =>
+              setHasDateOfBirth(Boolean(event.currentTarget.value)),
+          })}
+          id="register-birthdate"
+          type="date"
+          autoComplete="bday"
+          className="peer h-[50px] w-full rounded-[14px] border border-[#dde5df] bg-[#fafbfa] px-4 text-[13px] font-semibold"
+        />
+        {!hasDateOfBirth && (
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-y-0 left-4 flex items-center text-[13px] font-semibold text-[#718078] peer-focus:hidden"
+          >
+            Data de nascimento
+          </span>
+        )}
+      </div>
       {errors.dateOfBirth && (
         <p className="px-1 text-xs font-semibold text-red-600">{errors.dateOfBirth.message}</p>
       )}
