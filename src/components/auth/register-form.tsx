@@ -68,7 +68,7 @@ export default function RegisterForm() {
           id="register-birthdate"
           type="date"
           autoComplete="bday"
-          className="peer h-[50px] w-full rounded-[14px] border border-[#dde5df] bg-[#fafbfa] px-4 text-[13px] font-semibold"
+          className="peer h-[50px] w-full min-w-0 max-w-full rounded-[14px] border border-[#dde5df] bg-[#fafbfa] px-4 text-[13px] font-semibold"
         />
         {!hasDateOfBirth && (
           <span
