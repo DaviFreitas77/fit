@@ -17,9 +17,10 @@ export default function Home() {
   const [remaningCalories, setRemainingCalories] = useState(0);
   const queryClient = useQueryClient();
   const app = useNutritionApp();
+
   const { data: meals, isLoading: mealsLoading } = useMeals();
 
-
+  
   const {
     allMeals,
     finishProfileSave,
@@ -31,6 +32,7 @@ export default function Home() {
     profileLoadError,
     retryProfileLoad,
   } = app;
+  
 
   const visibleMeals = isPending
     ? []
@@ -189,6 +191,7 @@ export default function Home() {
         weeklyDaysCount={daysWithMoreThanTwoMeals.length}
         weeklySummaryLocked={!isPending && !isAuthenticated}
         target={app.target}
+        waterGoalMl={Math.round(app.profile.weight * 35)}
         totals={visibleTotals}
         mealsLoading={isPending || (isAuthenticated && mealsLoading)}
         progress={

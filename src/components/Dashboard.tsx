@@ -8,6 +8,7 @@ import { MealListSkeleton } from "@/components/meal/MealListSkeleton";
 import {
   BsArrowLeftShort,
   BsArrowRightShort,
+  BsDropletFill,
   BsLockFill,
 } from "react-icons/bs";
 import { FaRegUser } from "react-icons/fa";
@@ -29,6 +30,7 @@ type Props = {
   weeklyDaysCount: number;
   weeklySummaryLocked: boolean;
   target: number;
+  waterGoalMl: number;
   totals: { calories: number; protein: number; carbs: number; fat: number };
   progress: number;
   maintenance: number;
@@ -83,6 +85,7 @@ export function Dashboard(props: Props) {
     weeklyDaysCount,
     weeklySummaryLocked,
     target,
+    waterGoalMl,
     totals,
     progress,
     maintenance,
@@ -672,6 +675,20 @@ export function Dashboard(props: Props) {
       >
         ＋
       </button>
+      <div
+        className="fixed bottom-[86px] right-[18px] z-20 grid size-14 place-content-center rounded-full border border-sky-200 bg-sky-50 text-center text-sky-800 shadow-lg md:bottom-[18px]"
+        aria-label={`Meta diária de água: ${waterGoalMl.toLocaleString("pt-BR")} mililitros`}
+      >
+        <BsDropletFill className="mx-auto text-[13px] text-sky-500" aria-hidden="true" />
+        <span className="text-[8px] font-bold leading-tight">Água</span>
+        <strong className="text-[9px] leading-tight">
+          {(waterGoalMl / 1000).toLocaleString("pt-BR", {
+            minimumFractionDigits: 1,
+            maximumFractionDigits: 2,
+          })}
+          L
+        </strong>
+      </div>
     </motion.main>
   );
 }

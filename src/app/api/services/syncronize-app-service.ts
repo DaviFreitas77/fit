@@ -38,10 +38,11 @@ export async function getAppProfile() {
     user.activity === null ||
     user.goal === null
   ) {
-    return Response.json({ profile: null });
+    return Response.json({ profile: null, weight: user.weight });
   }
 
   return Response.json({
+    weight: user.weight,
     profile: {
       name: user.name,
       age: user.age,
