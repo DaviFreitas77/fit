@@ -122,9 +122,7 @@ export default function TermsPage() {
         </h2>
         <p>
           Se quiser encerrar o uso ou solicitar ajuda relacionada à conta,
-          entre em contato com <strong>dfreitas.developer@gmail.com</strong>. O
-          responsável pelo serviço é{" "}
-          <strong>Ajudar</strong>.
+          entre em contato com <strong>dfreitas.developer@gmail.com</strong>.
         </p>
         <p>
           Estes Termos são regidos pelas leis brasileiras, sem afastar os

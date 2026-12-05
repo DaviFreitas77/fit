@@ -15,18 +15,7 @@ export default function PrivacyPolicyPage() {
     >
       <section className="space-y-2">
         <h2 className="text-lg font-black text-[#1a241f]">
-          1. Quem é responsável pelos dados
-        </h2>
-        <p>
-          O controlador dos dados tratados pelo Nutrição diária é{" "}
-          <strong>Ajudar</strong>, com contato pelo e-mail{" "}
-          <strong>dfreitas.developer@gmail.com</strong>.
-        </p>
-      </section>
-
-      <section className="space-y-2">
-        <h2 className="text-lg font-black text-[#1a241f]">
-          2. Dados que podemos tratar
+          1. Dados que podemos tratar
         </h2>
         <ul className="list-disc space-y-1 pl-6">
           <li>
@@ -59,7 +48,7 @@ export default function PrivacyPolicyPage() {
 
       <section className="space-y-2">
         <h2 className="text-lg font-black text-[#1a241f]">
-          3. Para que usamos os dados
+          2. Para que usamos os dados
         </h2>
         <p>
           Usamos os dados para criar e proteger sua conta, carregar seu perfil e
@@ -75,7 +64,7 @@ export default function PrivacyPolicyPage() {
 
       <section className="space-y-2">
         <h2 className="text-lg font-black text-[#1a241f]">
-          4. Compartilhamento e serviços externos
+          3. Compartilhamento e serviços externos
         </h2>
         <p>
           Quando você solicita a análise de uma refeição, o texto informado é
@@ -95,7 +84,7 @@ export default function PrivacyPolicyPage() {
 
       <section className="space-y-2">
         <h2 className="text-lg font-black text-[#1a241f]">
-          5. Cookies, armazenamento e retenção
+          4. Cookies, armazenamento e retenção
         </h2>
         <p>
           O identificador de visitante é guardado em cookie técnico, com
@@ -115,7 +104,7 @@ export default function PrivacyPolicyPage() {
 
       <section className="space-y-2">
         <h2 className="text-lg font-black text-[#1a241f]">
-          6. Seus direitos e contato
+          5. Seus direitos e contato
         </h2>
         <p>
           Conforme a legislação aplicável, você pode solicitar confirmação e
@@ -130,7 +119,7 @@ export default function PrivacyPolicyPage() {
 
       <section className="space-y-2">
         <h2 className="text-lg font-black text-[#1a241f]">
-          7. Segurança e alterações
+          6. Segurança e alterações
         </h2>
         <p>
           Adotamos medidas técnicas e organizacionais compatíveis com a operação
