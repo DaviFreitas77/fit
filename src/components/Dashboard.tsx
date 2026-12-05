@@ -46,6 +46,7 @@ export function Dashboard(props: Props) {
   const [bmrInfoOpen, setBmrInfoOpen] = useState(false);
   const [maintenanceInfoOpen, setMaintenanceInfoOpen] = useState(false);
   const [weeklyInfoOpen, setWeeklyInfoOpen] = useState(false);
+  const [waterInfoOpen, setWaterInfoOpen] = useState(false);
   const [selectedMeal, setSelectedMeal] = useState<Meal | null>(null);
   const bmrInfoRef = useRef<HTMLDivElement>(null);
   const maintenanceInfoRef = useRef<HTMLDivElement>(null);
@@ -675,19 +676,43 @@ export function Dashboard(props: Props) {
       >
         ＋
       </button>
-      <div
-        className="fixed bottom-[86px] right-[18px] z-20 grid size-14 place-content-center rounded-full border border-sky-200 bg-sky-50 text-center text-sky-800 shadow-lg md:bottom-[18px]"
-        aria-label={`Meta diária de água: ${waterGoalMl.toLocaleString("pt-BR")} mililitros`}
-      >
-        <BsDropletFill className="mx-auto text-[13px] text-sky-500" aria-hidden="true" />
-        <span className="text-[8px] font-bold leading-tight">Água</span>
-        <strong className="text-[9px] leading-tight">
-          {(waterGoalMl / 1000).toLocaleString("pt-BR", {
-            minimumFractionDigits: 1,
-            maximumFractionDigits: 2,
-          })}
-          L
-        </strong>
+      <div className="fixed bottom-[86px] right-[18px] z-20 md:bottom-[18px]">
+        {waterInfoOpen && (
+          <div
+            id="water-goal-info"
+            role="tooltip"
+            className="absolute bottom-full right-0 mb-2 w-56 rounded-xl border border-sky-200 bg-card p-3 text-xs leading-relaxed text-ink shadow-xl"
+          >
+            <strong className="block">Meta diária estimada de água</strong>
+            <span className="mt-1 block text-muted">
+              Peso corporal × 35 ml. Sua meta:{" "}
+              {waterGoalMl.toLocaleString("pt-BR")} ml (
+              {(waterGoalMl / 1000).toLocaleString("pt-BR", {
+                minimumFractionDigits: 1,
+                maximumFractionDigits: 2,
+              })}
+              L) por dia.
+            </span>
+          </div>
+        )}
+        <button
+          type="button"
+          className="grid size-14 place-content-center rounded-full border border-sky-200 bg-sky-50 text-center text-sky-800 shadow-lg"
+          aria-label="Explicação da meta diária de água"
+          aria-expanded={waterInfoOpen}
+          aria-controls="water-goal-info"
+          onClick={() => setWaterInfoOpen((open) => !open)}
+        >
+          <BsDropletFill className="mx-auto text-[13px] text-sky-500" aria-hidden="true" />
+          <span className="text-[8px] font-bold leading-tight">Água</span>
+          <strong className="text-[9px] leading-tight">
+            {(waterGoalMl / 1000).toLocaleString("pt-BR", {
+              minimumFractionDigits: 1,
+              maximumFractionDigits: 2,
+            })}
+            L
+          </strong>
+        </button>
       </div>
     </motion.main>
   );
