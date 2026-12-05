@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import { FcGoogle } from "react-icons/fc";
+import Link from "next/link";
 import LoginForm from "@/components/auth/login-form";
 import RegisterForm from "@/components/auth/register-form";
 
@@ -51,19 +52,19 @@ export default function AuthPage() {
             {isSignup && (
               <p className="mx-auto mt-4 max-w-[390px] text-center text-[10px] leading-[1.65] text-[#7d8981]">
                 Ao criar sua conta, você concorda com a{" "}
-                <button
-                  type="button"
+                <Link
+                  href="/privacidade"
                   className="font-bold underline underline-offset-2"
                 >
                   Política de Privacidade
-                </button>{" "}
+                </Link>{" "}
                 e os{" "}
-                <button
-                  type="button"
+                <Link
+                  href="/termos"
                   className="font-bold underline underline-offset-2"
                 >
-                  Termos de Serviço
-                </button>
+                  Termos de Uso
+                </Link>
                 .
               </p>
             )}
