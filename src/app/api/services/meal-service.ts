@@ -1,12 +1,14 @@
+import { headers } from "next/headers";
 import { NextResponse } from "next/server";
 import { ValidationError } from "yup";
-import { MealAnalysisDTO } from "../../dtos/meals/analyze-meal-dto";
-import { analyzeMealSchema } from "../../schemas/meal-schema";
-import { getVisitorId, registerVisitor } from "@/lib/guest";
-import { registerMeal } from "./register-meal-service";
-import { getMealCategory } from "@/lib/nutrition";
+
+import { Prisma } from "@/generated/prisma/client";
 import { auth } from "@/lib/auth";
-import { headers } from "next/headers";
+import { getVisitorId, registerVisitor } from "@/lib/guest";
+import { getMealCategory } from "@/lib/nutrition";
+import { prisma } from "@/lib/prisma";
+import type { MealAnalysisDTO, RegisterMealDTO } from "../dtos/analyze-meal-dto";
+import { analyzeMealSchema } from "../schemas/meal-schema";
 
 export async function analyseMeal(request: Request) {
   const session = await auth.api.getSession({
@@ -166,5 +168,139 @@ Se houver incerteza, use uma estimativa conservadora.`;
       { error: "A resposta da IA não pôde ser interpretada." },
       { status: 502 },
     );
+  }
+}
+
+
+
+
+
+export async function deleteMeal(mealId: string) {
+ 
+  const existingMeal = await prisma.nutritionAnalyses.findUnique({
+    where: { id: mealId },
+  });
+
+  if (!existingMeal) {
+    return Response.json({ error: "Refeição não encontrada" }, { status: 404 });
+  }
+
+  await prisma.nutritionAnalyses.delete({
+    where: { id: mealId },
+  });
+
+  const existingFoods = await prisma.detailsAnalyses.findMany({
+    where: { fkAnalyse: mealId },
+  });
+
+  if (existingFoods.length > 0) {
+    await prisma.detailsAnalyses.deleteMany({
+      where: { fkAnalyse: mealId },
+    });
+  }
+
+  return Response.json(
+    { message: "Refeição deletada com sucesso" },
+    { status: 200 },
+  );
+}
+
+
+
+
+export async function fetchMeals() {
+  const session = await auth.api.getSession({
+    headers: await headers(),
+  });
+
+  if (!session) {
+    return Response.json({ error: "Usuário não autenticado" }, { status: 401 });
+  }
+
+  const meals = await prisma.nutritionAnalyses.findMany({
+    where: {
+      fkUser: session.user.id,
+    },
+    include: {
+      foods: true,
+    },
+    orderBy: {
+      createdAt: "desc",
+    },
+  });
+
+  return Response.json(
+    meals.map((meal) => ({
+      ...meal,
+      createdAt: meal.createdAt,
+    })),
+    { status: 200 },
+  );
+}
+
+
+
+
+export async function registerMeal(request: Request) {
+  const session = await auth.api.getSession({
+    headers: await headers(),
+  });
+
+  if (!session) {
+    return Response.json({ error: "Usuário não autenticado" }, { status: 401 });
+  }
+
+  const body = (await request.json()) as RegisterMealDTO;
+
+  const analyseMeal: RegisterMealDTO = {
+    id: body.id,
+    name: body.name,
+    calories: body.calories,
+    protein: body.protein,
+    carbs: body.carbs,
+    fat: body.fat,
+    category: body.category,
+    time: body.time,
+    foods: body.foods,
+    createdAt: body.createdAt,
+  };
+
+  try {
+    const analyse = await prisma.nutritionAnalyses.create({
+      data: {
+        ...(analyseMeal.id ? { id: analyseMeal.id } : {}),
+        name: analyseMeal.name,
+        calories: Math.round(analyseMeal.calories),
+        carbs: Math.round(analyseMeal.carbs),
+        fat: Math.round(analyseMeal.fat),
+        protein: Math.round(analyseMeal.protein),
+        category: analyseMeal.category,
+        fkUser: session.user.id,
+        time: analyseMeal.time,
+        createdAt: analyseMeal.createdAt,
+        foods: {
+          create: analyseMeal.foods.map((food) => ({
+            name: food.name,
+            calories: Math.round(food.calories),
+          })),
+        },
+      },
+      include: { foods: true },
+    });
+    return Response.json(
+      { ...analyse, createdAt: analyse.createdAt },
+      { status: 201 },
+    );
+  } catch (error) {
+    console.error("Erro ao registrar refeição:", error);
+
+    if (error instanceof Prisma.PrismaClientKnownRequestError) {
+      return new Response(JSON.stringify({ error: "Database error" }), {
+        status: 500,
+      });
+    }
+    return new Response(JSON.stringify({ error: "Internal Server Error" }), {
+      status: 500,
+    });
   }
 }

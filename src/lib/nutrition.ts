@@ -6,6 +6,7 @@ export type Profile = {
   height: number;
   activity: number;
   goal: number;
+  watter: number;
 };
 
 export type MealCategory =
@@ -28,8 +29,6 @@ export type MealFood = {
   calories: number;
 };
 
-
-
 export type Meal = {
   id: string;
   name: string;
@@ -41,7 +40,6 @@ export type Meal = {
   time: string;
   createdAt: string;
   foods: MealFood[];
-
 };
 
 export type DayData = Record<string, Meal[]>;
@@ -63,6 +61,7 @@ export const defaultProfile: Profile = {
   height: 175,
   activity: 1.55,
   goal: -300,
+  watter: 2000,
 };
 
 export const activityLevels = [
@@ -74,7 +73,8 @@ export const activityLevels = [
   {
     value: 1.375,
     label: "Levemente ativo",
-    description: "Exercícios leves ou atividades físicas de 1 a 3 dias por semana.",
+    description:
+      "Exercícios leves ou atividades físicas de 1 a 3 dias por semana.",
   },
   {
     value: 1.55,
@@ -103,15 +103,34 @@ export function dateFromKey(key: string) {
 }
 
 export function dateFromStored(value: string) {
-  const isoDate = /^(\d{4})-(\d{2})-(\d{2})(?:T(\d{2}):(\d{2})(?::(\d{2}))?)?$/.exec(value);
+  const isoDate =
+    /^(\d{4})-(\d{2})-(\d{2})(?:T(\d{2}):(\d{2})(?::(\d{2}))?)?$/.exec(value);
   if (isoDate) {
-    const [, year, month, day, hour = "12", minute = "0", second = "0"] = isoDate;
-    return new Date(Number(year), Number(month) - 1, Number(day), Number(hour), Number(minute), Number(second));
+    const [, year, month, day, hour = "12", minute = "0", second = "0"] =
+      isoDate;
+    return new Date(
+      Number(year),
+      Number(month) - 1,
+      Number(day),
+      Number(hour),
+      Number(minute),
+      Number(second),
+    );
   }
-  const match = /^(\d{2})[/-](\d{2})[/-](\d{4})(?:T(\d{2}):(\d{2})(?::(\d{2}))?)?$/.exec(value);
+  const match =
+    /^(\d{2})[/-](\d{2})[/-](\d{4})(?:T(\d{2}):(\d{2})(?::(\d{2}))?)?$/.exec(
+      value,
+    );
   if (match) {
     const [, day, month, year, hour = "12", minute = "0", second = "0"] = match;
-    return new Date(Number(year), Number(month) - 1, Number(day), Number(hour), Number(minute), Number(second));
+    return new Date(
+      Number(year),
+      Number(month) - 1,
+      Number(day),
+      Number(hour),
+      Number(minute),
+      Number(second),
+    );
   }
   return new Date(value);
 }
@@ -134,5 +153,24 @@ export function getGreeting(date = new Date()) {
 
 export function calculateBMR(profile: Profile) {
   const sexOffset = profile.sex === "male" ? 5 : -161;
-  return 10 * profile.weight + 6.25 * profile.height - 5 * profile.age + sexOffset;
+  return (
+    10 * profile.weight + 6.25 * profile.height - 5 * profile.age + sexOffset
+  );
+}
+
+export function calculateDailyNutritionTargets(profile: Profile) {
+  const bmr = calculateBMR(profile);
+  const maintenance = bmr * profile.activity;
+  const target = Math.round(maintenance + profile.goal);
+
+  return {
+    bmr,
+    maintenance,
+    target,
+    macroTargets: {
+      protein: Math.round(profile.weight * 2),
+      carbs: Math.round((target * 0.45) / 4),
+      fat: Math.round((target * 0.25) / 9),
+    },
+  };
 }

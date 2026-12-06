@@ -24,6 +24,11 @@ model User {
   height        Float?
   activity      Float?
   goal          Int?
+  watter        Float?
+  daily_energy_expenditure   Float?
+  daily_carbs   Float?
+  daily_protein Float?
+  daily_fat     Float?
   createdAt     DateTime  @default(now())
   updatedAt     DateTime  @updatedAt
   emailVerified Boolean   @default(false)

@@ -1,8 +1,51 @@
-import { prisma } from "@/lib/prisma";
-import { auth } from "@/lib/auth";
 import { headers } from "next/headers";
-import { ProfileDTO } from "../dtos/user/user-dto";
-import { MealAnalysisDTO } from "../dtos/meals/analyze-meal-dto";
+
+import { auth } from "@/lib/auth";
+import { calculateDailyNutritionTargets } from "@/lib/nutrition";
+import { prisma } from "@/lib/prisma";
+import type { MealAnalysisDTO } from "../dtos/analyze-meal-dto";
+import type { ProfileDTO } from "../dtos/user-dto";
+
+type ProfileSource = {
+  name: string;
+  age: number | null;
+  weight: number | null;
+  height: number | null;
+  gender: string | null;
+  activity: number | null;
+  goal: number | null;
+  watter: number | null;
+};
+
+type CompleteProfileSource = Omit<
+  ProfileSource,
+  "age" | "weight" | "height" | "gender" | "activity" | "goal"
+> & {
+  age: number;
+  weight: number;
+  height: number;
+  gender: "male" | "female";
+  activity: number;
+  goal: number;
+};
+
+function isCompleteNutritionProfile(
+  profile: ProfileSource,
+): profile is CompleteProfileSource {
+  return (
+    typeof profile.age === "number" &&
+    Number.isFinite(profile.age) &&
+    typeof profile.weight === "number" &&
+    Number.isFinite(profile.weight) &&
+    typeof profile.height === "number" &&
+    Number.isFinite(profile.height) &&
+    (profile.gender === "male" || profile.gender === "female") &&
+    typeof profile.activity === "number" &&
+    Number.isFinite(profile.activity) &&
+    typeof profile.goal === "number" &&
+    Number.isFinite(profile.goal)
+  );
+}
 
 export async function getAppProfile() {
   const session = await auth.api.getSession({
@@ -23,6 +66,7 @@ export async function getAppProfile() {
       gender: true,
       activity: true,
       goal: true,
+      watter: true,
     },
   });
 
@@ -51,6 +95,7 @@ export async function getAppProfile() {
       sex: user.gender,
       activity: user.activity,
       goal: user.goal,
+      watter: user.watter,
     },
   });
 }
@@ -70,10 +115,12 @@ export async function syncApp(request: Request) {
     gender: body.profile.sex,
     activity: body.profile.activity,
     goal: body.profile.goal,
+    watter: body.profile.watter,
   };
 
   const incomingMeals = (body.meals ?? []) as MealAnalysisDTO[];
   const shouldUpdateProfile = body.updateProfile === true;
+  const profileConfigured = body.profileConfigured === true;
   const meals = incomingMeals.map((meal) => ({
     id: meal.id ?? crypto.randomUUID(),
     name: meal.name,
@@ -105,21 +152,18 @@ export async function syncApp(request: Request) {
       );
     }
 
-    const hasExistingProfile = [
-      user.age,
-      user.weight,
-      user.height,
-      user.gender,
-      user.activity,
-      user.goal,
-    ].some((value) => value !== null);
+    const hasCompleteProfile =
+      user.age !== null &&
+      user.weight !== null &&
+      user.height !== null &&
+      (user.gender === "male" || user.gender === "female") &&
+      user.activity !== null &&
+      user.goal !== null;
+    const shouldSaveProfile =
+      shouldUpdateProfile || (!hasCompleteProfile && profileConfigured);
 
-    if (!hasExistingProfile || shouldUpdateProfile) {
-      await prisma.user.update({
-        where: {
-          id: session.user.id,
-        },
-        data: {
+    const profileSource: ProfileSource = shouldSaveProfile
+      ? {
           name: profile.name,
           age: profile.age,
           weight: profile.weight,
@@ -127,10 +171,58 @@ export async function syncApp(request: Request) {
           gender: profile.gender,
           activity: profile.activity,
           goal: profile.goal,
+          watter: profile.watter,
+        }
+      : user;
+    const completeProfile = isCompleteNutritionProfile(profileSource)
+      ? profileSource
+      : null;
+    const nutritionTargets = completeProfile
+      ? calculateDailyNutritionTargets({
+          name: completeProfile.name,
+          sex: completeProfile.gender,
+          age: completeProfile.age,
+          weight: completeProfile.weight,
+          height: completeProfile.height,
+          activity: completeProfile.activity,
+          goal: completeProfile.goal,
+          watter:
+            completeProfile.watter ??
+            Math.round(completeProfile.weight * 35),
+        })
+      : null;
+
+    if (shouldSaveProfile || nutritionTargets) {
+      await prisma.user.update({
+        where: {
+          id: session.user.id,
+        },
+        data: {
+          ...(shouldSaveProfile
+            ? {
+                name: profile.name,
+                age: profile.age,
+                weight: profile.weight,
+                height: profile.height,
+                gender: profile.gender,
+                activity: profile.activity,
+                goal: profile.goal,
+                watter: profile.watter,
+              }
+            : {}),
+          ...(nutritionTargets
+            ? {
+                daily_energy_expenditure: nutritionTargets.maintenance,
+                daily_protein: nutritionTargets.macroTargets.protein,
+                daily_carbs: nutritionTargets.macroTargets.carbs,
+                daily_fat: nutritionTargets.macroTargets.fat,
+              }
+            : {}),
         },
       });
     }
 
+    let mealsChanged = false;
     if (meals.length > 0) {
       const existingMeals = await prisma.nutritionAnalyses.findMany({
         where: {
@@ -167,10 +259,43 @@ export async function syncApp(request: Request) {
             });
           }
         });
+        mealsChanged = true;
       }
     }
+
+    let savedProfile: ProfileDTO | null = null;
+    if (completeProfile) {
+      savedProfile = {
+        name: completeProfile.name,
+        age: completeProfile.age,
+        weight: completeProfile.weight,
+        height: completeProfile.height,
+        gender: completeProfile.gender,
+        activity: completeProfile.activity,
+        goal: completeProfile.goal,
+        watter:
+          completeProfile.watter ?? Math.round(completeProfile.weight * 35),
+      };
+    }
+
     return Response.json(
-      { message: "Dados sincronizados com sucesso" },
+      {
+        message: "Dados sincronizados com sucesso",
+        profile: savedProfile
+          ? {
+              name: savedProfile.name,
+              age: savedProfile.age,
+              weight: savedProfile.weight,
+              height: savedProfile.height,
+              sex: savedProfile.gender,
+              activity: savedProfile.activity,
+              goal: savedProfile.goal,
+              watter: savedProfile.watter,
+            }
+          : null,
+        weight: profileSource.weight,
+        mealsChanged,
+      },
       { status: 200 },
     );
   } catch (error) {

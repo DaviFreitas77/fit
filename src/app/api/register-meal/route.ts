@@ -1,1 +1,1 @@
-export {POST} from "../controllers/meals/register-meal-controller"
+export { POST } from "../controllers/meal-controller";

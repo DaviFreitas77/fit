@@ -1,5 +1,12 @@
 import { authClient } from "@/lib/auth-cliente";
-import { Meal, Profile } from "@/lib/nutrition";
+import type { Meal, Profile } from "@/lib/nutrition";
+
+export type SyncUserResponse = {
+  message: string;
+  profile: Profile | null;
+  weight: number | null;
+  mealsChanged: boolean;
+};
 
 export function useUser() {
   const { data: session, isPending, error, refetch } = authClient.useSession();
@@ -20,30 +27,28 @@ export async function syncUser(
   profile: Profile,
   meals: Meal[],
   updateProfile = false,
-) {
+  profileConfigured = Boolean(profile.name),
+): Promise<SyncUserResponse> {
+  const response = await fetch("/api/sync", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      profile,
+      meals,
+      updateProfile,
+      profileConfigured,
+    }),
+  });
 
-  try {
-    const response = await fetch("/api/sync", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        profile,
-        meals,
-        updateProfile,
-      }),
-    });
+  const data = (await response.json()) as SyncUserResponse & {
+    error?: string;
+  };
 
-    if (!response.ok) {
-      throw new Error("Failed to sync user profile");
-    }
-
-    const data = await response.json();
-
-    
-    return data;
-  } catch (error) {
-    console.error("Error syncing user profile:", error);
+  if (!response.ok) {
+    throw new Error(data.error || "Failed to sync user profile");
   }
+
+  return data;
 }
