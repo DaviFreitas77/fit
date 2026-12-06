@@ -22,6 +22,7 @@ export function InputVoice({
   const {
     transcript,
     resetTranscript,
+    listening,
     browserSupportsSpeechRecognition,
   } = useSpeechRecognition();
 
@@ -52,7 +53,7 @@ export function InputVoice({
           />
           <button
             type="button"
-            className="absolute bottom-1 right-3"
+            className={`absolute bottom-1 right-3 ${listening ? 'text-green-800' : 'text-muted'}`}
             aria-label="Iniciar gravação por voz"
             onClick={() => {
               baseTextRef.current = value;
