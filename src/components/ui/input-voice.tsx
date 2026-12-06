@@ -42,9 +42,9 @@ export function InputVoice({
   return (
     <div className="flex w-full">
       {textArea ? (
-        <div className="w-full">
+        <div className="w-full relative">
           <motion.textarea
-            className="h-[82px] min-h-[82px] w-full resize-none border-0 px-0 py-3 text-[13px] leading-[1.45] text-primary outline-none placeholder:text-muted focus:border-border focus:ring-0"
+            className="  h-[82px] min-h-[82px] w-full resize-none border-0 px-0 py-3 text-[13px] leading-[1.45] text-primary outline-none placeholder:text-muted focus:border-border focus:ring-0"
             value={value}
             onChange={(event) => onChange(event.target.value)}
             placeholder={placeholder}
@@ -52,6 +52,7 @@ export function InputVoice({
           />
           <button
             type="button"
+            className="absolute bottom-1 right-3"
             aria-label="Iniciar gravação por voz"
             onClick={() => {
               baseTextRef.current = value;
