@@ -4,6 +4,7 @@ import { FormEvent } from "react";
 import { getMealCategory, type MealDraft } from "@/lib/nutrition";
 import { motion } from "motion/react";
 import { Spinner } from "@/components/Spinner";
+import { InputVoice } from "@/components/ui/input-voice";
 
 type Props = {
   open: boolean;
@@ -65,14 +66,11 @@ export function MealModal({ open, description, draft, analyzing, saving, error, 
             </div>
             <span className="animate-pulse bg-gradient-to-r from-brand via-fat to-pink-400 bg-clip-text text-sm  tracking-[0.04em] text-transparent">IA</span>
           </div>
-          <motion.textarea
-            className="h-[82px] min-h-[82px] w-full resize-y border-0 border-b border-border bg-transparent px-0 py-3 text-[13px] leading-[1.45] text-primary outline-none placeholder:text-muted focus:border-border focus:ring-0"
-            value={description}
-            onChange={(event) => onDescriptionChange(event.target.value)}
-            placeholder="Ex.: 6 colheres de sopa de arroz e 2 ovos fritos com pouco óleo"
-            rows={3}
-            variants={itemVariants}
-          />
+        
+            <div className=" w-full">
+              <InputVoice value={description} onChange={onDescriptionChange} placeholder="Ex.: 5 colheres de sopa com arroz e 3 ovos cozidos. " textArea={true} />
+            </div>
+     
           {error && <p className="text-[11px] font-extrabold text-error" role="alert">{error}</p>}
           <motion.button type="button" className="min-h-11 w-full rounded-xl bg-brand-dark text-xs font-extrabold text-white disabled:cursor-wait disabled:opacity-65" onClick={onAnalyze} disabled={analyzing} whileTap={{ scale: 0.98 }}>
             {analyzing && <Spinner className="mr-2 inline-block align-middle" />}
