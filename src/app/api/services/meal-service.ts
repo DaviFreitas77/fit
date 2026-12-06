@@ -7,7 +7,10 @@ import { auth } from "@/lib/auth";
 import { getVisitorId, registerVisitor } from "@/lib/guest";
 import { getMealCategory } from "@/lib/nutrition";
 import { prisma } from "@/lib/prisma";
-import type { MealAnalysisDTO, RegisterMealDTO } from "../dtos/analyze-meal-dto";
+import type {
+  MealAnalysisDTO,
+  RegisterMealDTO,
+} from "../dtos/analyze-meal-dto";
 import { analyzeMealSchema } from "../schemas/meal-schema";
 
 export async function analyseMeal(request: Request) {
@@ -171,12 +174,7 @@ Se houver incerteza, use uma estimativa conservadora.`;
   }
 }
 
-
-
-
-
 export async function deleteMeal(mealId: string) {
- 
   const existingMeal = await prisma.nutritionAnalyses.findUnique({
     where: { id: mealId },
   });
@@ -204,9 +202,6 @@ export async function deleteMeal(mealId: string) {
     { status: 200 },
   );
 }
-
-
-
 
 export async function fetchMeals() {
   const session = await auth.api.getSession({
@@ -237,9 +232,6 @@ export async function fetchMeals() {
     { status: 200 },
   );
 }
-
-
-
 
 export async function registerMeal(request: Request) {
   const session = await auth.api.getSession({
