@@ -84,7 +84,9 @@ export function useMeals(selectedDate: string) {
   });
 
   const registeredMeals = query.data ?? [];
+  
   const allMeals = useMemo(() => Object.values(days).flat(), [days]);
+  
   const meals = useMemo(() => {
     if (!selectedDate || isPending) return [];
     if (isAuthenticated) {
@@ -94,6 +96,7 @@ export function useMeals(selectedDate: string) {
     }
     return days[selectedDate] ?? [];
   }, [days, isAuthenticated, isPending, registeredMeals, selectedDate]);
+
   const totals = useMemo(
     () =>
       meals.reduce(

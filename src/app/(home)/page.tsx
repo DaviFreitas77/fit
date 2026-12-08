@@ -9,16 +9,21 @@ import { useDate } from "@/hooks/useDate";
 import { useMeals } from "@/hooks/useMeals";
 import { useUser } from "@/hooks/userHook";
 import { useUserProfile } from "@/hooks/useUserProfile";
+import { useState } from "react";
 
 export default function Home() {
   const { user, isPending, isAuthenticated } = useUser();
   const date = useDate();
   const meal = useMeals(date.selectedDate);
   const profile = useUserProfile(meal.allMeals, meal.loaded);
+  const [selectedWeek, setSelectedWeek] = useState<"weekRange" | "previous">(
+    "weekRange",
+  );
   const weeklySummary = date.calculateWeeklySummary(
     meal.registeredMeals,
     profile.target,
     profile.profile.goal,
+    selectedWeek,
   );
   const loaded = profile.loaded && date.loaded && meal.loaded;
   const remaining = profile.target - meal.totals.calories;
@@ -68,6 +73,7 @@ export default function Home() {
     );
   }
 
+
   return (
     <>
       <Dashboard
@@ -79,6 +85,7 @@ export default function Home() {
         onShiftWeek={date.shiftDate}
         onSelectDate={date.setSelectedDate}
         onOpenProfile={profile.openProfile}
+        previousWeekDays={date.previousWeekDays}
         remaining={remaining}
         weeklyDifference={weeklySummary.totalDifference}
         weeklyDaysCount={weeklyDaysCount}
@@ -93,6 +100,8 @@ export default function Home() {
         macroTargets={profile.macroTargets}
         meals={meal.meals}
         onOpenMeal={() => meal.setMealOpen(true)}
+        setSelectedWeek={setSelectedWeek}
+        selectedWeek={selectedWeek}
         onRemoveMeal={meal.removeMeal}
       />
       <ProfileModal

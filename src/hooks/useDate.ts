@@ -65,16 +65,18 @@ export function useDate() {
 
   const previousWeekDays = useMemo<CalendarDay[]>(() => {
     if (!selectedDate) return [];
-
+    const today = dateKey(new Date());
     const selected = dateFromKey(selectedDate);
+    const monday = new Date(selected);
+    monday.setDate(selected.getDate() - ((selected.getDay() + 7) % 7));
 
     return Array.from({ length: 7 }, (_, index) => {
-      const date = new Date(selected);
-      date.setDate(selected.getDate() - index);
+      const date = new Date(monday);
+      date.setDate(monday.getDate() - index);
 
       return {
         key: dateKey(date),
-        today: index === 0,
+        today: dateKey(date) === today,
         short: new Intl.DateTimeFormat("pt-BR", {
           weekday: "short",
         })
@@ -103,8 +105,11 @@ export function useDate() {
   );
 
   const calculateWeeklySummary = useCallback(
-    (meals: Meal[], target: number, goal: number) => {
-      const totalsByDate = new Map<string, { count: number; calories: number }>();
+    (meals: Meal[], target: number, goal: number, previous: string) => {
+      const totalsByDate = new Map<
+        string,
+        { count: number; calories: number }
+      >();
 
       for (const meal of meals) {
         const key = dateKey(dateFromStored(meal.createdAt));
@@ -114,9 +119,15 @@ export function useDate() {
         totalsByDate.set(key, totals);
       }
 
-      const daysWithMoreThanTwoMeals = weekDays.filter(
-        (day) => (totalsByDate.get(day.key)?.count ?? 0) >= 2,
-      );
+      const daysWithMoreThanTwoMeals =
+        previous === "previous"
+          ? previousWeekDays.filter(
+              (day) => (totalsByDate.get(day.key)?.count ?? 0) >= 2,
+            )
+          : weekDays.filter(
+              (day) => (totalsByDate.get(day.key)?.count ?? 0) >= 2,
+            );
+
       const calories = daysWithMoreThanTwoMeals.reduce(
         (sum, day) => sum + (totalsByDate.get(day.key)?.calories ?? 0),
         0,
@@ -128,7 +139,7 @@ export function useDate() {
           (target - goal) * daysWithMoreThanTwoMeals.length - calories,
       };
     },
-    [weekDays],
+    [weekDays, previousWeekDays],
   );
 
   return {

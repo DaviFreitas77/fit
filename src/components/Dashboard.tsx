@@ -21,6 +21,7 @@ type Props = {
   greeting: string;
   selectedDateObject: Date;
   weekDays: WeekDay[];
+  previousWeekDays: WeekDay[];
   selectedDate: string;
   onShiftWeek: (offset: number) => void;
   onSelectDate: (key: string) => void;
@@ -40,6 +41,8 @@ type Props = {
   mealsLoading: boolean;
   onOpenMeal: () => void;
   onRemoveMeal: (id: string) => void;
+  setSelectedWeek: (value: "weekRange" | "previous") => void;
+  selectedWeek: string;
 };
 
 export function Dashboard(props: Props) {
@@ -94,8 +97,11 @@ export function Dashboard(props: Props) {
     macroTargets,
     meals,
     mealsLoading,
+    previousWeekDays,
     onOpenMeal,
     onRemoveMeal,
+    setSelectedWeek,
+    selectedWeek,
   } = props;
   const lastDay = weekDays[weekDays.length - 1];
   const weeklySummaryAvailable = today === lastDay?.key;
@@ -103,6 +109,7 @@ export function Dashboard(props: Props) {
   const ring = {
     background: `conic-gradient(${themeColors.brand} ${progress * 3.6}deg, ${themeColors.line} 0deg)`,
   };
+
   const displayedWeeklyDifference = weeklySummaryLocked
     ? 2450
     : weeklyDifference;
@@ -469,40 +476,58 @@ export function Dashboard(props: Props) {
             aria-hidden={weeklySummaryLocked}
           >
             <div className="flex flex-wrap items-start justify-between gap-3">
-              <div>
-                <div
-                  ref={weeklyInfoRef}
-                  className="relative flex w-fit items-center gap-2"
-                >
-                  <h2 className="text-base font-black tracking-tight text-ink">
-                    Resumo de 7 dias
-                  </h2>
-                  <button
-                    type="button"
-                    className="grid size-[18px] place-items-center rounded-full border border-border bg-card text-[10px] font-black text-muted transition-colors hover:border-brand hover:text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/30"
-                    onClick={() => setWeeklyInfoOpen((open) => !open)}
-                    aria-label="Como é calculado o resumo de 7 dias"
-                    aria-expanded={weeklyInfoOpen}
-                  >
-                    !
-                  </button>
+              <div className="w-full">
+                <div ref={weeklyInfoRef} className="relative w-full">
+                  <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+                    <div className="flex min-w-0 items-center gap-1.5">
+                      <h2 className="text-base font-black tracking-tight text-ink">
+                        Resumo de 7 dias
+                      </h2>
+
+                      <button
+                        type="button"
+                        className="grid size-[18px] place-items-center rounded-full border border-border bg-card text-[10px] font-black text-muted transition-colors hover:border-brand hover:text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/30"
+                        onClick={() => setWeeklyInfoOpen((open) => !open)}
+                        aria-label="Como é calculado o resumo de 7 dias"
+                        aria-expanded={weeklyInfoOpen}
+                      >
+                        !
+                      </button>
+                    </div>
+                    <select
+                      value={selectedWeek}
+                      onChange={(e) =>
+                        setSelectedWeek(
+                          e.target.value as "weekRange" | "previous",
+                        )
+                      }
+                      aria-label="Selecionar semana do resumo"
+                      className="w-full min-w-0 rounded-lg border border-border bg-card px-2.5 py-2 text-xs font-bold text-muted focus:outline-none focus:ring-2 focus:ring-brand/30 sm:w-auto sm:max-w-full"
+                    >
+                      <option value="weekRange" className="text-xs">
+                        Semana atual
+                      </option>
+                      <option value="previous" className="text-xs">
+                        Semana anterior
+                      </option>
+                    </select>
+                  </div>
+                  <p className="mt-1 text-[10px] text-muted">
+                    {selectedWeek === "previous"
+                      ? `${previousWeekDays[6]?.key} – ${previousWeekDays[0]?.key}`
+                      : `${weekDays[0]?.key} – ${weekDays[6]?.key}`}
+                  </p>
                   {weeklyInfoOpen && (
                     <div
                       role="tooltip"
                       className="absolute left-0 top-full z-30 mt-2 w-[250px] max-w-[calc(100vw-3rem)] rounded-xl border border-border bg-card p-3 text-[11px] leading-[1.55] text-muted shadow-xl"
                     >
-                      A semana vai de segunda a domingo. Só entram dias com mais
-                      de 2 refeições registradas; o saldo acompanha as calorias
+                      A semana vai de segunda a domingo. Só entram dias com pelo
+                      menos 2 refeições registradas; o saldo acompanha as calorias
                       anotadas em cada dia.
                     </div>
                   )}
                 </div>
-                <p className="mt-1 text-[11px] text-muted">
-                  {displayedWeeklyDaysCount}{" "}
-                  {displayedWeeklyDaysCount === 1
-                    ? "dia contabilizado"
-                    : "dias contabilizados"}
-                </p>
               </div>
             </div>
 
@@ -519,7 +544,13 @@ export function Dashboard(props: Props) {
                   <span className="mt-2 block h-7 w-24 animate-pulse rounded bg-line" />
                 ) : (
                   <strong className="mt-1 block truncate text-2xl font-black tracking-tight text-brand-dark">
-                    <span className={weeklySummaryAvailable ? "" : "blur-sm"}>
+                    <span
+                      className={
+                        !weeklySummaryAvailable && selectedWeek == "previous"
+                          ? ""
+                          : "blur-sm"
+                      }
+                    >
                       {Math.abs(displayedWeeklyDifference).toLocaleString(
                         "pt-BR",
                       )}
@@ -537,27 +568,40 @@ export function Dashboard(props: Props) {
                   <span className="mt-2 block h-7 w-20 animate-pulse rounded bg-line" />
                 ) : (
                   <strong className="mt-1 block truncate text-2xl font-black tracking-tight text-brand-dark">
-                    <span className={weeklySummaryAvailable ? "" : "blur-sm"}>
-                      {Math.abs(displayedWeeklyDifference / 7700).toLocaleString(
-                        "pt-BR",
-                        {
-                          minimumFractionDigits: 2,
-                          maximumFractionDigits: 2,
-                        },
-                      )}
+                    <span
+                      className={
+                        !weeklySummaryAvailable && selectedWeek == "previous"
+                          ? ""
+                          : "blur-sm"
+                      }
+                    >
+                      {Math.abs(
+                        displayedWeeklyDifference / 7700,
+                      ).toLocaleString("pt-BR", {
+                        minimumFractionDigits: 2,
+                        maximumFractionDigits: 2,
+                      })}
                     </span>{" "}
                     <span className="text-xs font-bold text-muted">kg</span>
                   </strong>
                 )}
               </div>
             </div>
+            <p className="mt-2 text-right text-[11px] text-muted">
+              {displayedWeeklyDaysCount}{" "}
+              {displayedWeeklyDaysCount === 1
+                ? "dia contabilizado"
+                : "dias contabilizados"}
+            </p>
             {!weeklySummaryAvailable && (
               <p className="mt-3 flex items-center gap-2 rounded-xl border border-brand/15 bg-brand-soft/60 px-3 py-2.5 text-xs font-semibold text-brand-dark">
                 <BsLockFill
                   className="shrink-0 text-brand"
                   aria-hidden="true"
                 />
-                O resumo semanal libera no domingo, último dia da semana.
+                {selectedWeek == "previous"
+                  ? "Resumo da semana anterior "
+                  : " O resumo semanal libera no domingo, último dia da semana."}
               </p>
             )}
             <p className="mt-3 text-[10px] text-muted">
@@ -703,7 +747,10 @@ export function Dashboard(props: Props) {
           aria-controls="water-goal-info"
           onClick={() => setWaterInfoOpen((open) => !open)}
         >
-          <BsDropletFill className="mx-auto text-[13px] text-sky-500" aria-hidden="true" />
+          <BsDropletFill
+            className="mx-auto text-[13px] text-sky-500"
+            aria-hidden="true"
+          />
           <span className="text-[8px] font-bold leading-tight">Água</span>
           <strong className="text-[9px] leading-tight">
             {(waterGoalMl / 1000).toLocaleString("pt-BR", {
