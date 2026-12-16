@@ -297,7 +297,7 @@ export function AssistantChat({ isAuthenticated }: Props) {
                       rows={1}
                       maxLength={2000}
                       placeholder="Escreva sua dúvida..."
-                      className="max-h-32 min-h-10 flex-1 resize-y bg-transparent px-2 py-2 text-sm text-ink outline-none placeholder:text-muted"
+                      className="max-h-32 min-h-10 flex-1 resize-y bg-transparent px-2 py-2 text-base text-ink outline-none placeholder:text-muted md:text-sm"
                       aria-label="Mensagem para Aurora"
                       disabled={sending}
                     />
