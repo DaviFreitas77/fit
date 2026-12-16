@@ -66,6 +66,7 @@ export default function Home() {
   return (
     <>
       <Dashboard
+        isAuthenticated={isAuthenticated}
         profileName={profile.profile.name || user?.name || "Usuário"}
         greeting={date.greeting}
         selectedDateObject={date.selectedDateObject}

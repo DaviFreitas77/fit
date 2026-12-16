@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { formatDate, type Meal } from "@/lib/nutrition";
 import { themeColors } from "@/lib/theme";
 import { MealListSkeleton } from "@/components/meal/MealListSkeleton";
+import { AssistantChat } from "@/components/AssistantChat";
 import {
   BsArrowLeftShort,
   BsArrowRightShort,
@@ -15,6 +16,7 @@ import { AnimatePresence, motion } from "motion/react";
 type WeekDay = { key: string; today: boolean; short: string; number: number };
 
 type Props = {
+  isAuthenticated: boolean;
   profileName: string;
   greeting: string;
   selectedDateObject: Date;
@@ -62,6 +64,7 @@ export function Dashboard(props: Props) {
   }, [bmrInfoOpen, maintenanceInfoOpen]);
 
   const {
+    isAuthenticated,
     profileName,
     greeting,
     selectedDateObject,
@@ -441,6 +444,8 @@ export function Dashboard(props: Props) {
         </section>
 
       </section>
+
+      <AssistantChat isAuthenticated={isAuthenticated} />
 
       <AnimatePresence>
         {selectedMeal && (
