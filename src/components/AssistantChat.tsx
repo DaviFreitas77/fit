@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { FormEvent, useEffect, useRef, useState } from "react";
+import { motion } from "motion/react";
 import { BsChatDotsFill, BsSendFill, BsXLg } from "react-icons/bs";
 
 type Message = {
@@ -137,18 +138,26 @@ export function AssistantChat({ isAuthenticated }: Props) {
   return (
     <>
       <div className="fixed bottom-5 left-5 z-40 md:left-[240px] xl:left-[270px]">
-        <span
-          className="absolute -inset-2 rounded-full bg-gradient-to-br from-brand via-fat to-pink-400 opacity-70 blur-md animate-pulse"
-          aria-hidden="true"
-        />
-        <button
+        <motion.button
           type="button"
           onClick={() => setOpen(true)}
-          className="relative grid size-14 place-items-center rounded-full bg-gradient-to-br from-brand via-fat to-pink-400 text-white shadow-lg shadow-brand/40 transition hover:scale-105 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand/30"
+          className="relative grid size-14 place-items-center overflow-hidden rounded-full border border-white/45 bg-gradient-to-br from-brand via-fat to-pink-400 text-white transition hover:scale-105 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand/30"
           aria-label="Conversar com Aurora, assistente nutricional"
+          whileTap={{ scale: 0.94 }}
         >
-          <BsChatDotsFill size={21} aria-hidden="true" />
-        </button>
+          <motion.span
+            className="pointer-events-none absolute -left-1/2 top-[-30%] z-20 h-[160%] w-1/3 rotate-[25deg] bg-gradient-to-r from-transparent via-white/75 to-transparent blur-[1px]"
+            animate={{ x: [-12, 88], opacity: [0, 0.9, 0] }}
+            transition={{
+              duration: 0.9,
+              repeat: Infinity,
+              repeatDelay: 2.8,
+              ease: "easeInOut",
+            }}
+            aria-hidden="true"
+          />
+          <BsChatDotsFill className="relative z-10" size={21} aria-hidden="true" />
+        </motion.button>
       </div>
 
       {open && (
