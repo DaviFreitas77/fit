@@ -38,7 +38,7 @@ export function ProfileForm({
         <label className="col-span-2 grid gap-[7px] text-[11px] font-extrabold text-muted">
           Como você gosta de ser chamado?
           <input
-            className="h-[46px] w-full rounded-[10px] border border-border bg-field px-3 text-[13px] text-primary outline-none focus:border-brand focus:ring-[3px] focus:ring-brand/10"
+            className="h-[46px] w-full rounded-[10px] border border-border bg-field px-3 text-base text-primary outline-none focus:border-brand focus:ring-[3px] focus:ring-brand/10 md:text-[13px]"
             name="name"
             type="text"
             required
@@ -50,7 +50,7 @@ export function ProfileForm({
         <label className="grid gap-[7px] text-[11px] font-extrabold text-muted">
           Sexo
           <select
-            className="h-[46px] w-full rounded-[10px] border border-border bg-field px-3 text-[13px] text-primary outline-none focus:border-brand focus:ring-[3px] focus:ring-brand/10"
+            className="h-[46px] w-full rounded-[10px] border border-border bg-field px-3 text-base text-primary outline-none focus:border-brand focus:ring-[3px] focus:ring-brand/10 md:text-[13px]"
             name="sex"
             defaultValue={profile.sex}
           >
@@ -61,7 +61,7 @@ export function ProfileForm({
         <label className="grid gap-[7px] text-[11px] font-extrabold text-muted">
           Idade
           <input
-            className="h-[46px] w-full rounded-[10px] border border-border bg-field px-3 text-[13px] text-primary outline-none focus:border-brand focus:ring-[3px] focus:ring-brand/10"
+            className="h-[46px] w-full rounded-[10px] border border-border bg-field px-3 text-base text-primary outline-none focus:border-brand focus:ring-[3px] focus:ring-brand/10 md:text-[13px]"
             name="age"
             type="number"
             min="15"
@@ -73,7 +73,7 @@ export function ProfileForm({
         <label className="grid gap-[7px] text-[11px] font-extrabold text-muted">
           Peso (kg)
           <input
-            className="h-[46px] w-full rounded-[10px] border border-border bg-field px-3 text-[13px] text-primary outline-none focus:border-brand focus:ring-[3px] focus:ring-brand/10"
+            className="h-[46px] w-full rounded-[10px] border border-border bg-field px-3 text-base text-primary outline-none focus:border-brand focus:ring-[3px] focus:ring-brand/10 md:text-[13px]"
             name="weight"
             type="number"
             min="30"
@@ -86,7 +86,7 @@ export function ProfileForm({
         <label className="grid gap-[7px] text-[11px] font-extrabold text-muted">
           Altura (cm)
           <input
-            className="h-[46px] w-full rounded-[10px] border border-border bg-field px-3 text-[13px] text-primary outline-none focus:border-brand focus:ring-[3px] focus:ring-brand/10"
+            className="h-[46px] w-full rounded-[10px] border border-border bg-field px-3 text-base text-primary outline-none focus:border-brand focus:ring-[3px] focus:ring-brand/10 md:text-[13px]"
             name="height"
             type="number"
             min="100"
@@ -99,7 +99,7 @@ export function ProfileForm({
           Nível de atividade
           <div className="relative">
             <select
-              className="h-[52px] w-full rounded-xl border border-border bg-field px-3 text-[13px] font-extrabold text-primary outline-none"
+              className="h-[52px] w-full rounded-xl border border-border bg-field px-3 text-base font-extrabold text-primary outline-none md:text-[13px]"
               name="activity"
               value={activityChoice}
               onChange={(event) => onActivityChange(Number(event.target.value))}
@@ -121,7 +121,7 @@ export function ProfileForm({
         <label className="col-span-2 grid gap-[7px] text-[11px] font-extrabold text-muted">
           Tipo de objetivo
           <select
-            className="h-[46px] w-full rounded-[10px] border border-border bg-field px-3 text-[13px] text-primary outline-none focus:border-brand focus:ring-[3px] focus:ring-brand/10"
+            className="h-[46px] w-full rounded-[10px] border border-border bg-field px-3 text-base text-primary outline-none focus:border-brand focus:ring-[3px] focus:ring-brand/10 md:text-[13px]"
             name="goalType"
             defaultValue={profile.goal > 0 ? "surplus" : "deficit"}
           >
