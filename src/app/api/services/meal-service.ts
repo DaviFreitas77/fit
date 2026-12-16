@@ -279,6 +279,7 @@ export async function registerMeal(request: Request) {
       },
       include: { foods: true },
     });
+
     return Response.json(
       { ...analyse, createdAt: analyse.createdAt },
       { status: 201 },

@@ -1,11 +1,7 @@
 "use client";
 
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import {
-  useEffect,
-  useMemo,
-  useState,
-} from "react";
+import { useEffect, useMemo, useState } from "react";
 import type { FormEvent } from "react";
 import {
   dateFromStored,
@@ -84,9 +80,9 @@ export function useMeals(selectedDate: string) {
   });
 
   const registeredMeals = query.data ?? [];
-  
+
   const allMeals = useMemo(() => Object.values(days).flat(), [days]);
-  
+
   const meals = useMemo(() => {
     if (!selectedDate || isPending) return [];
     if (isAuthenticated) {
@@ -247,7 +243,6 @@ export function useMeals(selectedDate: string) {
   return {
     loaded,
     mealsLoading: isPending || (isAuthenticated && query.isLoading),
-    registeredMeals,
     allMeals,
     meals,
     totals,
@@ -266,7 +261,6 @@ export function useMeals(selectedDate: string) {
   };
 }
 
-
 export async function deleteMeal(mealId: string): Promise<void> {
   const response = await fetch("/api/meal", {
     method: "DELETE",
@@ -281,5 +275,3 @@ export async function deleteMeal(mealId: string): Promise<void> {
     throw new Error(result?.error || "Não foi possível deletar a refeição.");
   }
 }
-
-

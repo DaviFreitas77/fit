@@ -121,6 +121,7 @@ model detailsAnalyses {
   fkAnalyse     String
   name          String
   calories      Int
-
   analysis     nutritionAnalyses @relation(fields: [fkAnalyse], references: [id], onDelete: Cascade)
+
 }
+
