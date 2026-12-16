@@ -50,16 +50,11 @@ export function AssistantChat({ isAuthenticated }: Props) {
   const [sending, setSending] = useState(false);
   const [error, setError] = useState("");
   const listRef = useRef<HTMLDivElement>(null);
-  const inputRef = useRef<HTMLTextAreaElement>(null);
 
   useEffect(() => {
     if (!open) return;
     listRef.current?.scrollTo({ top: listRef.current.scrollHeight });
   }, [messages, open, sending]);
-
-  useEffect(() => {
-    if (open && isAuthenticated) inputRef.current?.focus();
-  }, [open, isAuthenticated]);
 
   async function sendMessage(messageText: string) {
     const text = messageText.trim();
@@ -221,7 +216,7 @@ export function AssistantChat({ isAuthenticated }: Props) {
               <>
                 <div
                   ref={listRef}
-                  className="flex-1 space-y-3 overflow-y-auto px-4 py-5"
+                  className="min-h-0 flex-1 space-y-3 overflow-y-auto overscroll-contain px-4 py-5"
                   role="log"
                   aria-label="Conversa com Aurora"
                   aria-live="polite"
@@ -234,7 +229,7 @@ export function AssistantChat({ isAuthenticated }: Props) {
                       <p
                         className={`m-0 max-w-[88%] whitespace-pre-wrap rounded-2xl px-3.5 py-2.5 text-sm leading-relaxed ${
                           message.role === "user"
-                            ? "rounded-br-md bg-brand-dark text-white"
+                            ? "rounded-br-md bg-gradient-to-br from-indigo-700 via-violet-700 to-purple-700 text-white"
                             : "rounded-bl-md border border-brand/20 bg-gradient-to-br from-brand-soft/70 via-pink-50 to-card text-ink"
                         }`}
                       >
@@ -252,7 +247,7 @@ export function AssistantChat({ isAuthenticated }: Props) {
                           key={suggestion}
                           type="button"
                           onClick={() => void sendMessage(suggestion)}
-                          className="w-fit max-w-full rounded-full border border-brand/20 bg-gradient-to-r from-brand-soft/70 via-pink-50 to-card px-3.5 py-2 text-left text-xs font-semibold text-brand-dark transition hover:border-brand/40 hover:shadow-sm disabled:opacity-50"
+                          className="relative z-10 min-h-11 w-fit max-w-full touch-manipulation rounded-full border border-brand/20 bg-gradient-to-r from-brand-soft/70 via-pink-50 to-card px-3.5 py-2 text-left text-xs font-semibold text-brand-dark transition hover:border-brand/40 hover:shadow-sm disabled:opacity-50"
                           disabled={sending}
                         >
                           {suggestion}
@@ -285,7 +280,6 @@ export function AssistantChat({ isAuthenticated }: Props) {
                   )}
                   <div className="flex items-end gap-2 rounded-2xl border border-border bg-surface p-2 focus-within:border-brand focus-within:ring-2 focus-within:ring-brand/20">
                     <textarea
-                      ref={inputRef}
                       value={input}
                       onChange={(event) => setInput(event.target.value)}
                       onKeyDown={(event) => {
