@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { FormEvent, useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { motion } from "motion/react";
 import { BsChatDotsFill, BsSendFill, BsXLg } from "react-icons/bs";
 
@@ -55,6 +56,16 @@ export function AssistantChat({ isAuthenticated }: Props) {
     if (!open) return;
     listRef.current?.scrollTo({ top: listRef.current.scrollHeight });
   }, [messages, open, sending]);
+
+  useEffect(() => {
+    if (!open) return;
+
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = previousOverflow;
+    };
+  }, [open]);
 
   async function sendMessage(messageText: string) {
     const text = messageText.trim();
@@ -155,16 +166,18 @@ export function AssistantChat({ isAuthenticated }: Props) {
         </motion.button>
       </div>
 
-      {open && (
-        <div
-          className="fixed inset-0 z-50 flex items-end justify-end bg-overlay/35 backdrop-blur-[1px] md:p-5"
+      {open &&
+        typeof document !== "undefined" &&
+        createPortal(
+          <div
+          className="fixed inset-0 z-50 flex min-h-0 items-end justify-end overflow-hidden bg-overlay/35 backdrop-blur-[1px] md:p-5"
           role="presentation"
           onMouseDown={(event) => {
             if (event.target === event.currentTarget) setOpen(false);
           }}
         >
           <section
-            className="flex h-[100dvh] w-full flex-col overflow-hidden bg-card shadow-2xl md:h-[min(680px,calc(100dvh-2.5rem))] md:max-w-[420px] md:rounded-2xl md:border md:border-line"
+            className="flex h-[100dvh] min-h-0 w-full flex-col overflow-hidden bg-card shadow-2xl md:h-[min(680px,calc(100dvh-2.5rem))] md:max-w-[420px] md:rounded-2xl md:border md:border-line"
             role="dialog"
             aria-modal="true"
             aria-labelledby="assistant-title"
@@ -312,8 +325,9 @@ export function AssistantChat({ isAuthenticated }: Props) {
               </>
             )}
           </section>
-        </div>
-      )}
+          </div>,
+          document.body,
+        )}
     </>
   );
 }
