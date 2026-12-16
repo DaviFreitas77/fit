@@ -21,6 +21,12 @@ const welcomeMessage: Message = {
     "Olá! Eu sou a Aurora, sua assistente nutricional. 💜 Como posso ajudar você hoje?",
 };
 
+const suggestedMessages = [
+  "Me sugira um lanche saudável.",
+  "Como posso atingir minha meta de proteína?",
+  "Me ajude a acompanhar minha meta de água.",
+];
+
 function getResponseText(data: unknown): string | null {
   if (typeof data === "string") return data;
   if (!data || typeof data !== "object") return null;
@@ -54,9 +60,8 @@ export function AssistantChat({ isAuthenticated }: Props) {
     if (open && isAuthenticated) inputRef.current?.focus();
   }, [open, isAuthenticated]);
 
-  async function sendMessage(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const text = input.trim();
+  async function sendMessage(messageText: string) {
+    const text = messageText.trim();
     if (!text || sending || !isAuthenticated) return;
 
     const userMessage: Message = {
@@ -122,6 +127,11 @@ export function AssistantChat({ isAuthenticated }: Props) {
     } finally {
       setSending(false);
     }
+  }
+
+  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    void sendMessage(input);
   }
 
   return (
@@ -223,6 +233,24 @@ export function AssistantChat({ isAuthenticated }: Props) {
                       </p>
                     </div>
                   ))}
+                  {messages.length === 1 && !sending && (
+                    <div className="mt-4 grid gap-2">
+                      <p className="m-0 text-[11px] font-bold text-muted">
+                        Sugestões para começar
+                      </p>
+                      {suggestedMessages.map((suggestion) => (
+                        <button
+                          key={suggestion}
+                          type="button"
+                          onClick={() => void sendMessage(suggestion)}
+                          className="w-fit max-w-full rounded-full border border-brand/20 bg-gradient-to-r from-brand-soft/70 via-pink-50 to-card px-3.5 py-2 text-left text-xs font-semibold text-brand-dark transition hover:border-brand/40 hover:shadow-sm disabled:opacity-50"
+                          disabled={sending}
+                        >
+                          {suggestion}
+                        </button>
+                      ))}
+                    </div>
+                  )}
                   {sending && (
                     <div className="flex justify-start" aria-label="Aurora está respondendo">
                       <p className="m-0 flex items-center gap-2 rounded-2xl rounded-bl-md border border-brand/20 bg-gradient-to-br from-brand-soft/70 via-pink-50 to-card px-4 py-3 text-sm font-medium text-brand-dark">
@@ -239,7 +267,7 @@ export function AssistantChat({ isAuthenticated }: Props) {
 
                 <form
                   className="border-t border-line bg-card p-3"
-                  onSubmit={sendMessage}
+                  onSubmit={handleSubmit}
                 >
                   {error && (
                     <p role="alert" className="mb-2 mt-0 text-xs text-error">
