@@ -70,6 +70,7 @@ export function AssistantChat({ isAuthenticated }: Props) {
   async function sendMessage(messageText: string) {
     const text = messageText.trim();
     if (!text || sending || !isAuthenticated) return;
+    const typingStartedAt = Date.now();
 
     const userMessage: Message = {
       id: Date.now(),
@@ -132,6 +133,12 @@ export function AssistantChat({ isAuthenticated }: Props) {
           : "Não consegui responder agora. Tente novamente.",
       );
     } finally {
+      const typingDuration = Date.now() - typingStartedAt;
+      if (typingDuration < 500) {
+        await new Promise((resolve) =>
+          setTimeout(resolve, 500 - typingDuration),
+        );
+      }
       setSending(false);
     }
   }
