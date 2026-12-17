@@ -46,7 +46,7 @@ export default function LoginForm() {
             id="login-email"
             type="email"
             autoComplete="email"
-            className="h-[50px] w-full rounded-[14px] border border-[#dde5df] bg-[#fafbfa] px-4 pr-11 text-base font-semibold text-[#1a241f] outline-none md:text-[13px]"
+            className="h-[50px] w-full rounded-[14px] border border-[#dde5df] bg-[#fafbfa] px-4 pr-11 text-[14px] font-semibold text-[#1a241f] outline-none md:text-[13px]"
           />
           <FiMail aria-hidden="true" className="pointer-events-none absolute right-4 top-1/2 size-4 -translate-y-1/2 text-[#718078]" />
         </div>
@@ -63,7 +63,7 @@ export default function LoginForm() {
             id="login-password"
             type={showPassword ? "text" : "password"}
             autoComplete="current-password"
-            className="h-[50px] w-full rounded-[14px] border border-[#dde5df] bg-[#fafbfa] px-4 pr-12 text-base font-semibold text-[#1a241f] outline-none md:text-[13px]"
+            className="h-[50px] w-full rounded-[14px] border border-[#dde5df] bg-[#fafbfa] px-4 pr-12 text-[14px] font-semibold text-[#1a241f] outline-none md:text-[13px]"
           />
           <button
             type="button"

@@ -23,7 +23,7 @@ type Props = {
 export function MealModal({ open, description, draft, analyzing, saving, error, onDescriptionChange, onDraftChange, onAnalyze, onSubmit, onClose }: Props) {
   if (!open) return null;
   const update = (field: keyof MealDraft, value: string) => onDraftChange({ ...draft, [field]: value });
-  const inputClass = "h-12 w-full rounded-[11px] border border-border bg-surface px-3 text-base text-primary outline-none focus:border-brand focus:ring-[3px] focus:ring-brand/10 md:text-[13px]";
+  const inputClass = "h-12 w-full rounded-[11px] border border-border bg-surface px-3 text-[14px] text-primary outline-none focus:border-brand focus:ring-[3px] focus:ring-brand/10 md:text-[13px]";
   const itemVariants = {
     hidden: { opacity: 0, y: 10 },
     visible: { opacity: 1, y: 0 },
